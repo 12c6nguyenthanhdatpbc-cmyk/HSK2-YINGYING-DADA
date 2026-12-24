@@ -241,6 +241,7 @@
     .zh { font-size: calc(1em * var(--zh-scale)); }
     html[data-zh-scale="large"] { --zh-scale: 1.16; }
     html[data-zh-scale="xlarge"] { --zh-scale: 1.3; }
+    html.hide-pinyin .py-text { display: none !important; }
 
     /* Dark Mode Overrides */
     html.dark-mode body { background-color: #0F1C28 !important; color: #EFE6D5 !important; background-image: radial-gradient(#1F374D 1px, transparent 1px) !important; }
@@ -298,6 +299,12 @@
       </button>
 
       <div class="flex items-center gap-2">
+        <button id="globalPinyinBtn" type="button" title="Ẩn/hiện phiên âm Pinyin trên toàn trang" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer">
+          <span>拼</span><span id="globalPinyinLabel" class="hidden sm:inline">Pinyin: Hiện</span>
+        </button>
+        <button id="byePopupBtn" type="button" title="Kết thúc phiên học" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer">
+          <span>👋</span><span class="hidden md:inline">Nghỉ học</span>
+        </button>
         <button id="zhScaleBtn" type="button" title="Chỉnh cỡ chữ Hán (Chuẩn / Lớn / Rất lớn)" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer">
           <span id="zhScaleLabel">A</span>
         </button>
@@ -339,10 +346,10 @@
               <span>Phong cách Manga</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-              Chinh phục <span class="text-[#FBF0D8] underline decoration-[#B12B29] decoration-4 underline-offset-4">New HSK 2 (3.0)</span> qua 15 bài học tương tác
+              Web ôn luyện <span class="text-[#FBF0D8] underline decoration-[#B12B29] decoration-4 underline-offset-4">HSK2</span> cùng Thầy Đạt và cô Trâm Anh
             </h1>
             <p class="text-sm sm:text-base text-[#FBF0D8]/85 mt-2">
-              Bám sát trọn bộ 《新HSK教程2》 & Sổ tay luyện tập với hơn 210 từ vựng, 45 điểm ngữ pháp, bài đọc, luyện viết Pinyin–Hán tự, dịch câu <span class="zh font-bold">翻译成中文</span> và câu hỏi <span class="font-bold">↺ Ôn bài cũ</span>.
+              Đây là Trang web do mình tự thiết kế, dành riêng cho học viên của lớp, cá nhân hoá cho từng người học. Rèn luyện đầy đủ các kĩ năng: nghe, nói, đọc, viết, dịch, bám sát chuẩn đầu ra của yêu cầu chuẩn mới HSK3.0.
             </p>
           </div>
 
@@ -742,7 +749,7 @@
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
           <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8]">Tập viết ô 米字格</span>
-          <h3 class="text-lg font-black text-[#142F45] mt-1"><span id="writeWordTitle" class="zh"></span> <span id="writeWordPy" class="text-sm text-[#B12B29] font-bold ml-1"></span></h3>
+          <h3 class="text-lg font-black text-[#142F45] mt-1"><span id="writeWordTitle" class="zh"></span> <span id="writeWordPy" class="py-text text-sm text-[#B12B29] font-bold ml-1"></span></h3>
           <p id="writeWordVi" class="text-xs text-[#142F45]/75 font-semibold"></p>
         </div>
         <button type="button" id="closeWriteModalBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
@@ -771,7 +778,7 @@
       </div>
       <div class="text-center py-2">
         <div id="speakTargetZh" class="zh text-4xl font-black text-[#142F45]"></div>
-        <div id="speakTargetPy" class="text-base font-bold text-[#B12B29] mt-1"></div>
+        <div id="speakTargetPy" class="py-text text-base font-bold text-[#B12B29] mt-1"></div>
         <div id="speakTargetVi" class="text-sm font-semibold text-[#142F45]/80 mt-0.5"></div>
       </div>
       <div class="flex items-center justify-center gap-3 my-4">
@@ -868,6 +875,38 @@
           <button type="button" id="mockStartBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-sm font-black px-5 py-2.5 rounded-xl">Bắt đầu làm đề →</button>
           <button type="button" id="mockSubmitBtn" class="hidden manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-sm font-black px-5 py-2.5 rounded-xl">Nộp bài &amp; Chấm điểm (Thang 300)</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 6: Pop-up động viên cuối phiên học (Gen Z + Thưởng giới thiệu 250k) -->
+  <div id="goodbyeModal" class="hidden fixed inset-0 z-[60] bg-[#142F45]/80 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="manga-card w-full max-w-md rounded-2xl bg-[#FFFDF7] p-5 sm:p-6 text-center relative overflow-hidden">
+      <button type="button" id="closeGoodbyeBtn" class="absolute top-3 right-3 w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#B12B29] border-2 border-[#142F45] shadow-[4px_4px_0_#142F45] flex items-center justify-center text-3xl mb-3">
+        🥰
+      </div>
+      <span class="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#142F45] text-[#FBF0D8] mb-2">Hẹn gặp lại ngày mai nha!</span>
+      <h3 class="text-xl font-black text-[#142F45] leading-snug">Hôm nay bạn làm đỉnh lắm luôn!</h3>
+      <p id="goodbyeMsgText" class="text-sm text-[#142F45]/90 mt-2.5 leading-relaxed font-medium"></p>
+
+      <div class="mt-4 rounded-xl border-2 border-[#B12B29] bg-[#FFF8EB] p-3.5 text-left shadow-[3px_3px_0_#6E140B]">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl shrink-0">🎁</span>
+          <div class="text-xs sm:text-sm font-bold text-[#6E140B] leading-relaxed">
+            Nếu bạn thấy học với mình hiệu quả và giới thiệu người quen, bạn bè học sẽ được tặng <span class="px-1.5 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8] font-black">250k/bạn học được giới thiệu</span> nhé, cảm ơn bạn vì đã tin tưởng ❤️
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+        <button type="button" id="goodbyeStayBtn" class="manga-btn bg-[#142F45] hover:bg-[#1B3D59] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+          Ở lại học thêm chút nữa ✨
+        </button>
+        <button type="button" id="goodbyeByeBtn" class="manga-btn bg-[#FBF0D8] hover:bg-white text-[#142F45] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+          Nghỉ ngơi nha, mai gặp!
+        </button>
       </div>
     </div>
   </div>
@@ -4190,6 +4229,7 @@ const HSK2_VOCAB_MNEMONICS = {
           state.matchBest = parsed.matchBest || {};
             state.skillScores = parsed.skillScores || {};
             if (parsed.voiceMode === "device" || parsed.voiceMode === "online") state.voiceMode = parsed.voiceMode;
+            if (typeof parsed.showPinyin === "boolean") state.showPinyin = parsed.showPinyin;
             if (typeof parsed.darkMode === "boolean") state.darkMode = parsed.darkMode;
             if (parsed.zhScale === "normal" || parsed.zhScale === "large" || parsed.zhScale === "xlarge") state.zhScale = parsed.zhScale;
             if (parsed.streak && typeof parsed.streak === "object") state.streak = parsed.streak;
@@ -4210,6 +4250,7 @@ const HSK2_VOCAB_MNEMONICS = {
           matchBest: state.matchBest,
           skillScores: state.skillScores,
           voiceMode: state.voiceMode,
+          showPinyin: state.showPinyin,
           darkMode: state.darkMode,
           zhScale: state.zhScale,
           streak: state.streak,
@@ -4746,7 +4787,7 @@ const HSK2_VOCAB_MNEMONICS = {
                     <div class="flex items-start justify-between gap-2">
                       <div>
                         <span class="zh text-2xl font-black text-[#142F45]">${v.hanzi}</span>
-                        <span class="ml-1.5 text-xs font-bold text-[#B12B29]">${v.pinyin}</span>
+                        <span class="py-text ml-1.5 text-xs font-bold text-[#B12B29]">${v.pinyin}</span>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" data-speak="${v.hanzi}" class="w-7 h-7 rounded-lg border-2 border-[#142F45] bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white text-[11px] font-bold cursor-pointer" title="Nghe phát âm">🔊</button>
@@ -4881,7 +4922,7 @@ const HSK2_VOCAB_MNEMONICS = {
                   <div class="rounded-xl bg-white border-2 border-[#142F45]/25 p-3 flex items-center justify-between gap-2">
                     <div>
                       <div class="zh font-bold text-[#142F45] text-base">${ex.zh}</div>
-                      <div class="text-xs font-semibold text-[#B12B29]">${ex.py}</div>
+                      <div class="py-text text-xs font-semibold text-[#B12B29]">${ex.py}</div>
                       <div class="text-xs text-[#142F45]/80 mt-0.5">${ex.vi}</div>
                     </div>
                     <button type="button" data-speak="${ex.zh}" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white text-xs shrink-0 cursor-pointer">🔊</button>
@@ -4944,7 +4985,7 @@ const HSK2_VOCAB_MNEMONICS = {
                         <span class="zh shrink-0 px-2 py-0.5 rounded-md bg-[#142F45] text-[#FBF0D8] text-xs font-bold mt-0.5">${line.spk}</span>
                         <div class="flex-1">
                           <div class="zh text-base font-bold text-[#142F45] leading-relaxed">${line.zh}</div>
-                          ${state.showPinyin ? `<div class="text-xs font-semibold text-[#B12B29] mt-0.5">${line.py}</div>` : ""}
+                          <div class="py-text text-xs font-semibold text-[#B12B29] mt-0.5">${line.py}</div>
                           ${state.showVi ? `<div class="text-xs text-[#142F45]/75 mt-0.5">${line.vi}</div>` : ""}
                         </div>
                         <button type="button" data-speak="${line.zh.replace(/"/g, '&quot;')}" class="text-[#729AB8] hover:text-[#B12B29] text-sm cursor-pointer shrink-0 mt-0.5" title="Nghe câu này">▶</button>
@@ -5463,7 +5504,7 @@ const HSK2_VOCAB_MNEMONICS = {
                 </div>
                 <div id="lScript-${idx}" class="hidden mb-3 rounded-xl bg-[#FBF0D8] border border-[#142F45]/30 p-3 text-xs">
                   <div class="zh font-bold text-sm text-[#142F45]">${item.audio}</div>
-                  <div class="text-[#B12B29] font-semibold mt-0.5">${item.py}</div>
+                  <div class="py-text text-[#B12B29] font-semibold mt-0.5">${item.py}</div>
                   <div class="text-[#142F45]/80 mt-0.5">${item.vi}</div>
                 </div>
                 <p class="font-bold text-sm text-[#142F45] mb-2.5">${item.q}</p>
@@ -6699,6 +6740,13 @@ const HSK2_VOCAB_MNEMONICS = {
       document.documentElement.setAttribute("data-zh-scale", state.zhScale || "normal");
       const scLbl = document.getElementById("zhScaleLabel");
       if (scLbl) scLbl.textContent = state.zhScale === "xlarge" ? "A++" : state.zhScale === "large" ? "A+" : "A";
+      document.documentElement.classList.toggle("hide-pinyin", !state.showPinyin);
+      const pyLbl = document.getElementById("globalPinyinLabel");
+      if (pyLbl) pyLbl.textContent = state.showPinyin ? "Pinyin: Hiện" : "Pinyin: Ẩn";
+      const readingPyBtn = document.getElementById("togglePinyinBtn");
+      if (readingPyBtn) {
+        readingPyBtn.textContent = state.showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin";
+      }
     }
 
     function updateWrongLogBadge() {
@@ -7434,6 +7482,73 @@ const HSK2_VOCAB_MNEMONICS = {
         }
       } catch (e) {
         status.textContent = "Không kết nối được đám mây. Bạn dùng Mã sao lưu ở mục 1 nhé.";
+      }
+    });
+
+
+    // =========================================================================
+    // V12: Global Pinyin Toggle + Gen Z Goodbye Popup (Exit-Intent / Logout)
+    // =========================================================================
+    const GENZ_GOODBYE_MSGS = [
+      "Đỉnh nóc kịch trần luôn nè! Hôm nay não bạn vừa 'nạp' thêm một đống chữ Hán xịn xò đó ✨ Nghỉ ngơi nạp năng lượng đi, mai quay lại Thầy Đạt và cô Trâm Anh lại đồng hành tiếp, đừng để chuỗi Streak buồn hiu nha!",
+      "10 điểm không có nhưng! Chịu khó học từng ngày như này là HSK 2 (3.0) sớm bị bạn 'chốt đơn' thôi 😎 Tắt máy nghỉ ngơi xíu, ngày mai hẹn gặp lại ở đây nhé!",
+      "Không uổng công 'cày' bữa giờ đâu nha! Hôm nay học vậy là cháy lắm rồi 🔥 Uống miếng nước, vươn vai đi rồi mai quay lại học tiếp, bỏ lỡ 1 ngày là chữ Hán lại dỗi đó!",
+      "Góc khen ngợi: bạn vừa vượt qua chính mình của hôm qua thêm một bước nữa rồi đó 🏆 Học ngoại ngữ là đường dài — cứ đều đều mỗi ngày thế này là quá đỉnh luôn. Mai gặp lại nha!",
+      "Hôm nay 'flex' nhẹ với bản thân được rồi đó: chăm học thế này ai làm lại! 🌟 Lưu tiến độ xong hết rồi, nghỉ ngơi ngon giấc, ngày mai vào lại giữ lửa nhé!"
+    ];
+    let goodbyeShownByIntent = false;
+    let pendingLogoutAfterBye = false;
+    const sessionStartTs = Date.now();
+
+    function openGoodbyeModal(fromLogout = false) {
+      pendingLogoutAfterBye = !!fromLogout;
+      const msg = GENZ_GOODBYE_MSGS[Math.floor(Math.random() * GENZ_GOODBYE_MSGS.length)];
+      const msgEl = document.getElementById("goodbyeMsgText");
+      if (msgEl) msgEl.textContent = msg;
+      const byeBtn = document.getElementById("goodbyeByeBtn");
+      if (byeBtn) byeBtn.textContent = fromLogout ? "Đăng xuất & nghỉ nha" : "Nghỉ ngơi nha, mai gặp!";
+      document.getElementById("goodbyeModal")?.classList.remove("hidden");
+    }
+
+    document.getElementById("globalPinyinBtn")?.addEventListener("click", () => {
+      state.showPinyin = !state.showPinyin;
+      saveState();
+      applyThemeAndScale();
+      showToast(state.showPinyin ? "Đã hiện phiên âm Pinyin toàn trang." : "Đã ẩn phiên âm Pinyin để rèn đọc mặt chữ!", "info");
+    });
+
+    document.getElementById("byePopupBtn")?.addEventListener("click", () => openGoodbyeModal(false));
+    document.getElementById("closeGoodbyeBtn")?.addEventListener("click", () => {
+      pendingLogoutAfterBye = false;
+      document.getElementById("goodbyeModal")?.classList.add("hidden");
+    });
+    document.getElementById("goodbyeStayBtn")?.addEventListener("click", () => {
+      pendingLogoutAfterBye = false;
+      document.getElementById("goodbyeModal")?.classList.add("hidden");
+    });
+    document.getElementById("goodbyeByeBtn")?.addEventListener("click", () => {
+      document.getElementById("goodbyeModal")?.classList.add("hidden");
+      if (pendingLogoutAfterBye) {
+        pendingLogoutAfterBye = false;
+        state.user = null;
+        saveState();
+        updateUserUI();
+        if (typeof renderLoginGate === "function") renderLoginGate();
+        const modal = document.getElementById("loginModal");
+        if (modal) modal.classList.remove("hidden");
+      } else {
+        showToast("Hẹn gặp lại bạn ngày mai nhé! Đừng quên giữ Streak 🔥", "success");
+      }
+    });
+
+    // Desktop exit-intent: show goodbye modal once when mouse moves up to leave the tab (after 15s)
+    document.addEventListener("mouseleave", (e) => {
+      if (goodbyeShownByIntent) return;
+      if (e.clientY <= 10 && Date.now() - sessionStartTs >= 15000) {
+        const loginModal = document.getElementById("loginModal");
+        if (loginModal && !loginModal.classList.contains("hidden")) return;
+        goodbyeShownByIntent = true;
+        openGoodbyeModal(false);
       }
     });
 
