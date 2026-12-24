@@ -217,6 +217,66 @@
     .fc-stamp-left  { right: 16px; color: #B12B29; transform: rotate(10deg); }
     .fc-stamp-up    { left: 50%; transform: translateX(-50%); color: #B45309; }
 
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .match-shake {
+      animation: tileShake 0.28s ease-in-out;
+      background: #FDECEA !important;
+      border-color: #B12B29 !important;
+      color: #6E140B !important;
+    }
+    .match-matched {
+      opacity: 0;
+      transform: scale(0.88);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+
+    :root { --zh-scale: 1; }
+    .zh { font-size: calc(1em * var(--zh-scale)); }
+    html[data-zh-scale="large"] { --zh-scale: 1.16; }
+    html[data-zh-scale="xlarge"] { --zh-scale: 1.3; }
+
+    /* Dark Mode Overrides */
+    html.dark-mode body { background-color: #0F1C28 !important; color: #EFE6D5 !important; background-image: radial-gradient(#1F374D 1px, transparent 1px) !important; }
+    html.dark-mode .manga-card { background-color: #162636 !important; color: #EFE6D5 !important; border-color: #3D5F7A !important; box-shadow: 5px 5px 0 #071018 !important; }
+    html.dark-mode .bg-white, html.dark-mode .bg-\[\#FFFDF7\], html.dark-mode .bg-\[\#FFF8EB\] { background-color: #1B2F42 !important; color: #EFE6D5 !important; }
+    html.dark-mode .bg-\[\#FBF0D8\] { background-color: #21374D !important; color: #FBF0D8 !important; }
+    html.dark-mode .text-\[\#142F45\] { color: #EFE6D5 !important; }
+    html.dark-mode .text-\[\#142F45\]\/85, html.dark-mode .text-\[\#142F45\]\/80, html.dark-mode .text-\[\#142F45\]\/75, html.dark-mode .text-\[\#142F45\]\/70, html.dark-mode .text-\[\#142F45\]\/65 { color: #B8CBE0 !important; }
+    html.dark-mode .text-\[\#6E140B\] { color: #F4A39B !important; }
+    html.dark-mode .border-\[\#142F45\] { border-color: #486B87 !important; }
+    html.dark-mode .fc-face { background-color: #162636 !important; color: #EFE6D5 !important; border-color: #486B87 !important; }
+    html.dark-mode .fc-back { background-color: #1D3145 !important; }
+    html.dark-mode input, html.dark-mode textarea, html.dark-mode select { background-color: #0F1C28 !important; color: #FBF0D8 !important; border-color: #486B87 !important; }
+    html.dark-mode .opt-btn { background-color: #162636 !important; color: #EFE6D5 !important; border-color: #486B87 !important; }
+    html.dark-mode .opt-btn.selected { background-color: #2B4B6B !important; }
+    html.dark-mode .opt-btn.correct { background-color: #14532D !important; color: #E6F4EA !important; }
+    html.dark-mode .opt-btn.wrong { background-color: #6E140B !important; color: #FDECEA !important; }
+    html.dark-mode .match-item { background-color: #162636 !important; color: #EFE6D5 !important; border-color: #486B87 !important; }
+    html.dark-mode .bg-\[\#E6F4EA\] { background-color: #143B29 !important; color: #D1FAE5 !important; }
+    html.dark-mode .bg-\[\#FDECEA\] { background-color: #4A1919 !important; color: #FEE2E2 !important; }
+
+    /* Mi-zi-ge Writing Canvas */
+    #writeCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #FFFDF7;
+      border: 3px solid #142F45;
+      border-radius: 1rem;
+      box-shadow: 4px 4px 0 #142F45;
+    }
+    html.dark-mode #writeCanvas { background-color: #FBF6EA !important; }
+    .mic-pulse { animation: micPulse 1.1s ease-in-out infinite; }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(177,43,41,0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(177,43,41,0); }
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -238,6 +298,18 @@
       </button>
 
       <div class="flex items-center gap-2">
+        <button id="zhScaleBtn" type="button" title="Chỉnh cỡ chữ Hán (Chuẩn / Lớn / Rất lớn)" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer">
+          <span id="zhScaleLabel">A</span>
+        </button>
+        <button id="darkModeBtn" type="button" title="Bật/tắt chế độ ban đêm (Dark mode)" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+          <span id="darkModeIcon">🌙</span>
+        </button>
+        <button id="openSyncBtn" type="button" title="Sao lưu & Đồng bộ tiến độ giữa điện thoại và máy tính" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer">
+          <span>☁️</span><span class="hidden md:inline">Đồng bộ</span>
+        </button>
+        <button id="voiceModeBtn" type="button" title="Chuyển đổi giọng đọc tự nhiên (Online) hoặc giọng thiết bị (Offline)" class="manga-btn bg-[#0D2133] hover:bg-[#1B3D59] text-[#FBF0D8] border border-[#729AB8]/60 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer">
+          <span>🎙️</span><span id="voiceModeLabel" class="hidden sm:inline">Giọng tự nhiên</span>
+        </button>
         <button id="headerFlashcardBtn" type="button" class="manga-btn bg-[#FBF0D8] hover:bg-white text-[#142F45] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
           <span>⚡</span><span>Flashcard SRS</span>
         </button>
@@ -292,6 +364,51 @@
         </div>
       </div>
 
+
+      <!-- v10 Power Bar: Streak, Mock Test, Sổ tay câu sai -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+        <div class="manga-card rounded-2xl p-4 bg-[#FFFDF7] flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 border-2 border-[#142F45] flex items-center justify-center text-2xl shrink-0">🔥</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-sm text-[#142F45]">Chuỗi học: <span id="dashStreakCount" class="text-[#B12B29]">0 ngày</span></span>
+              <span id="dashGoalBadge" class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-[#729AB8]/25 text-[#142F45]">Hôm nay: 0/1</span>
+            </div>
+            <p class="text-[11px] text-[#142F45]/75 mt-0.5">Hoàn thành 1 bài tập, Flashcard hoặc luyện nói mỗi ngày để giữ lửa!</p>
+          </div>
+        </div>
+
+        <button type="button" id="openWrongLogBtn" class="manga-card rounded-2xl p-4 bg-[#FFFDF7] hover:bg-[#FFF8EB] flex items-center gap-3.5 text-left cursor-pointer transition">
+          <div class="w-11 h-11 rounded-xl bg-rose-100 border-2 border-[#142F45] flex items-center justify-center text-2xl shrink-0">📕</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-sm text-[#142F45]">Sổ tay câu sai</span>
+              <span id="wrongLogBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#B12B29] text-[#FBF0D8]">0 câu</span>
+            </div>
+            <p class="text-[11px] text-[#142F45]/75 mt-0.5">Tự động gom câu trắc nghiệm làm sai để ôn lại nhanh.</p>
+          </div>
+        </button>
+
+        <button type="button" id="openMockExamBtn" class="manga-card rounded-2xl p-4 bg-[#142F45] hover:bg-[#1B3D59] text-[#FBF0D8] flex items-center gap-3.5 text-left cursor-pointer transition">
+          <div class="w-11 h-11 rounded-xl bg-[#B12B29] border-2 border-[#FBF0D8] flex items-center justify-center text-2xl shrink-0">📝</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-sm text-[#FBF0D8]">Thi thử New HSK 2</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#FBF0D8] text-[#142F45]">20 câu · 15p</span>
+            </div>
+            <p class="text-[11px] text-[#FBF0D8]/80 mt-0.5">Đề trộn Nghe · Đọc · Từ vựng · Ngữ pháp có bấm giờ.</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Global Grammar/Vocab Search Results Box -->
+      <div id="globalSearchPanel" class="hidden manga-card rounded-2xl p-4 mb-5 bg-[#FFFDF7]">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="font-black text-sm text-[#142F45]">Kết quả tìm nhanh toàn khóa (<span id="globalSearchCount">0</span>)</h3>
+          <button type="button" id="closeGlobalSearchBtn" class="text-xs font-bold text-[#B12B29] underline cursor-pointer">Đóng</button>
+        </div>
+        <div id="globalSearchResults" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
 
       <!-- Flashcard SRS Banner (Lặp lại ngắt quãng 5 hộp Leitner) -->
       <div class="manga-card rounded-2xl p-4 sm:p-5 mb-6 bg-[#FFF8EB] flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -409,86 +526,198 @@
       <div id="skillPanel" class="space-y-6"></div>
     </section>
 
-    <!-- FLASHCARD SRS VIEW -->
+    <!-- FLASHCARD QUIZLET-STYLE HUB (Phương án A: Thẻ ghi nhớ SRS · Học sâu · Ghép thẻ) -->
     <section id="flashcardView" class="hidden max-w-2xl mx-auto">
       <!-- Top Controls -->
-      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
         <button type="button" id="fcBackHomeBtn" class="manga-btn bg-[#FFF8EB] hover:bg-white text-[#142F45] text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
           <span>←</span><span>Về trang chủ</span>
         </button>
         <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-          <select id="fcScopeSelect" class="px-3 py-2 rounded-xl bg-[#FFF8EB] border-2 border-[#142F45] text-xs sm:text-sm font-bold text-[#142F45] max-w-[260px] focus:outline-none focus:ring-2 focus:ring-[#B12B29] cursor-pointer"></select>
+          <select id="fcScopeSelect" class="px-3 py-2 rounded-xl bg-[#FFF8EB] border-2 border-[#142F45] text-xs sm:text-sm font-bold text-[#142F45] max-w-[265px] focus:outline-none focus:ring-2 focus:ring-[#B12B29] cursor-pointer"></select>
         </div>
       </div>
 
-      <!-- 3 Front Modes + Progress -->
-      <div class="manga-card rounded-2xl p-3.5 sm:p-4 mb-4 bg-[#FFF8EB]">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex items-center gap-1.5 flex-wrap" id="fcModeBar">
-            <button type="button" data-fc-mode="hanzi" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-[#142F45] text-[#FBF0D8] cursor-pointer">Chữ Hán</button>
-            <button type="button" data-fc-mode="audio" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer">🔊 Nghe âm</button>
-            <button type="button" data-fc-mode="vi" class="fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer">Nghĩa Việt</button>
+      <!-- Quizlet 3-Activity Switcher -->
+      <div class="grid grid-cols-3 gap-2 mb-4" id="qzActivityBar">
+        <button type="button" data-qz-act="cards" class="qz-act-btn manga-btn bg-[#142F45] text-[#FBF0D8] rounded-xl py-2.5 px-2 text-center">
+          <div class="text-sm sm:text-base font-black leading-tight">🃏 Thẻ ghi nhớ</div>
+          <div class="text-[10px] opacity-80 mt-0.5">SRS 5 hộp · Vuốt</div>
+        </button>
+        <button type="button" data-qz-act="learn" class="qz-act-btn manga-btn bg-[#FFF8EB] text-[#142F45] rounded-xl py-2.5 px-2 text-center">
+          <div class="text-sm sm:text-base font-black leading-tight">🧠 Học sâu</div>
+          <div class="text-[10px] opacity-75 mt-0.5">Trắc nghiệm → Gõ</div>
+        </button>
+        <button type="button" data-qz-act="match" class="qz-act-btn manga-btn bg-[#FFF8EB] text-[#142F45] rounded-xl py-2.5 px-2 text-center">
+          <div class="text-sm sm:text-base font-black leading-tight">⏱️ Ghép thẻ</div>
+          <div class="text-[10px] opacity-75 mt-0.5">Đua tốc độ 12 ô</div>
+        </button>
+      </div>
+
+      <!-- ==================== ACTIVITY 1: FLASHCARDS (SRS) ==================== -->
+      <div id="qzCardsPane">
+        <!-- 3 Front Modes + Shuffle / Auto-play + Progress -->
+        <div class="manga-card rounded-2xl p-3.5 sm:p-4 mb-4 bg-[#FFF8EB]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 flex-wrap" id="fcModeBar">
+              <button type="button" data-fc-mode="hanzi" class="fc-mode-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-[#142F45] text-[#FBF0D8] cursor-pointer">Chữ Hán</button>
+              <button type="button" data-fc-mode="audio" class="fc-mode-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer">🔊 Nghe</button>
+              <button type="button" data-fc-mode="vi" class="fc-mode-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer">Nghĩa Việt</button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="fcShuffleBtn" class="px-2.5 py-1 rounded-lg border-2 border-[#142F45] bg-white hover:bg-[#FBF0D8] text-[11px] font-extrabold text-[#142F45] cursor-pointer" title="Trộn ngẫu nhiên vòng hiện tại">🔀 Trộn thẻ</button>
+              <button type="button" id="fcAutoPlayBtn" class="px-2.5 py-1 rounded-lg border-2 border-[#142F45] bg-white text-[11px] font-extrabold text-[#142F45] cursor-pointer" title="Tự phát âm khi sang thẻ mới">🔊 Tự đọc: Tắt</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 text-xs font-extrabold text-[#142F45]">
+          <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-[#142F45] mt-2.5">
             <span id="fcQueueProgress">0/0 thẻ</span>
-            <span class="text-[#729AB8]">·</span>
             <span id="fcBoxBadge" class="px-2 py-0.5 rounded-md bg-[#729AB8]/25 text-[#142F45] border border-[#142F45]/30">Hộp 0</span>
           </div>
+          <div class="w-full h-2 rounded-full bg-white border border-[#142F45] overflow-hidden mt-2">
+            <div id="fcProgressBar" class="h-full bg-[#B12B29] transition-all" style="width:0%"></div>
+          </div>
         </div>
-        <div class="w-full h-2 rounded-full bg-white border border-[#142F45] overflow-hidden mt-3">
-          <div id="fcProgressBar" class="h-full bg-[#B12B29] transition-all" style="width:0%"></div>
+
+        <!-- Main Card Stage (Fixed Height 385px / 405px — Zero Screen Jump!) -->
+        <div id="fcStageWrap">
+          <div class="fc-scene mb-3">
+            <div class="fc-drag-wrap" id="fcDragWrap">
+              <div class="fc-stamp fc-stamp-right" id="fcStampRight">✓ Đã thuộc</div>
+              <div class="fc-stamp fc-stamp-left" id="fcStampLeft">✗ Quên · Lặp lại</div>
+              <div class="fc-stamp fc-stamp-up" id="fcStampUp">~ Hơi nhớ · 2 ngày</div>
+
+              <div class="fc-card" id="fcCard">
+                <!-- FRONT FACE -->
+                <div class="fc-face fc-front p-5 justify-between items-center text-center" id="fcFront"></div>
+                <!-- BACK FACE -->
+                <div class="fc-face fc-back p-4 sm:p-5 justify-between" id="fcBack"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Locked Height 3 Rating Buttons (58px) -->
+          <div class="grid grid-cols-3 gap-2.5 min-h-[58px]">
+            <button type="button" id="fcBtnForgot" class="manga-btn bg-[#FDECEA] hover:bg-[#B12B29] hover:text-white text-[#6E140B] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
+              <span class="text-xs sm:text-sm font-black leading-tight">✗ Quên</span>
+              <span class="text-[10px] font-bold opacity-80 mt-0.5">Chưa thuộc · 1 ngày</span>
+            </button>
+            <button type="button" id="fcBtnHard" class="manga-btn bg-[#FEF3C7] hover:bg-[#D97706] hover:text-white text-[#92400E] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
+              <span class="text-xs sm:text-sm font-black leading-tight">~ Hơi nhớ</span>
+              <span class="text-[10px] font-bold opacity-80 mt-0.5">Ôn sau 2 ngày</span>
+            </button>
+            <button type="button" id="fcBtnGood" class="manga-btn bg-[#E6F4EA] hover:bg-emerald-700 hover:text-white text-[#14532D] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
+              <span class="text-xs sm:text-sm font-black leading-tight">✓ Đã thuộc</span>
+              <span id="fcGoodIntervalLabel" class="text-[10px] font-bold opacity-80 mt-0.5">+1 hộp · 1 ngày</span>
+            </button>
+          </div>
+          <p class="text-center text-[11px] font-bold text-[#142F45]/65 mt-2.5">
+            Chạm thẻ để lật · Vuốt <span class="text-[#B12B29]">← Quên</span> · <span class="text-[#B45309]">↑ Hơi nhớ</span> · <span class="text-emerald-700">→ Đã thuộc</span> (hoặc Space &amp; 1/2/3)
+          </p>
+        </div>
+
+        <!-- Session Done Card -->
+        <div id="fcDoneCard" class="hidden manga-card rounded-2xl p-5 sm:p-7 bg-[#FFF8EB]">
+          <div class="text-center">
+            <div class="text-4xl mb-2" id="fcDoneEmoji">🎉</div>
+            <h3 class="text-xl font-black text-[#142F45]" id="fcDoneTitle">Hoàn thành lượt ôn Flashcard!</h3>
+            <p class="text-sm text-[#142F45]/80 mt-1" id="fcDoneDesc"></p>
+          </div>
+
+          <!-- Stats Summary Pills -->
+          <div id="fcDoneStatsRow" class="hidden grid grid-cols-2 gap-3 my-4 max-w-sm mx-auto">
+            <div class="rounded-xl bg-[#E6F4EA] border-2 border-[#142F45] p-3 text-center">
+              <div id="fcDoneKnownCount" class="text-2xl font-black text-[#14532D]">0</div>
+              <div class="text-xs font-extrabold text-[#14532D]">✓ Đã thuộc</div>
+            </div>
+            <div class="rounded-xl bg-[#FDECEA] border-2 border-[#142F45] p-3 text-center">
+              <div id="fcDoneMissedCount" class="text-2xl font-black text-[#B12B29]">0</div>
+              <div class="text-xs font-extrabold text-[#6E140B]">✗ Chưa thuộc</div>
+            </div>
+          </div>
+
+          <!-- Missed Words List -->
+          <div id="fcMissedListWrap" class="hidden mt-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h4 class="text-xs sm:text-sm font-black uppercase text-[#6E140B]">Danh sách từ chưa thuộc trong lượt này:</h4>
+              <span class="text-[11px] font-bold text-[#729AB8]">Bấm 🔊 để nghe lại</span>
+            </div>
+            <div id="fcMissedList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+            <button type="button" id="fcRetryMissedBtn" class="hidden manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl">
+              🔁 Học lại các từ chưa thuộc
+            </button>
+            <button type="button" id="fcNextRoundBtn" class="hidden manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+              Học tiếp vòng mới →
+            </button>
+            <button type="button" id="fcGoLearnFromDoneBtn" class="manga-btn bg-[#142F45] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+              🧠 Luyện Học sâu (Learn)
+            </button>
+            <button type="button" id="fcRestartAllBtn" class="manga-btn bg-white hover:bg-[#FBF0D8] text-[#142F45] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+              Ôn lại toàn bộ bài này
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Main Card Stage (Fixed Height 385px / 405px — Zero Screen Jump!) -->
-      <div id="fcStageWrap">
-        <div class="fc-scene mb-3">
-          <div class="fc-drag-wrap" id="fcDragWrap">
-            <div class="fc-stamp fc-stamp-right" id="fcStampRight">✓ Đã thuộc</div>
-            <div class="fc-stamp fc-stamp-left" id="fcStampLeft">✗ Quên · Lặp lại</div>
-            <div class="fc-stamp fc-stamp-up" id="fcStampUp">~ Hơi nhớ · 2 ngày</div>
+      <!-- ==================== ACTIVITY 2: QUIZLET LEARN (Học sâu 2 chặng) ==================== -->
+      <div id="qzLearnPane" class="hidden">
+        <div class="manga-card rounded-2xl p-4 sm:p-5 bg-[#FFF8EB]">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div>
+              <span id="learnStageBadge" class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-md bg-[#B12B29] text-[#FBF0D8]">Chặng 1/2 · Nhận diện</span>
+              <span id="learnProgressText" class="ml-2 text-xs font-extrabold text-[#142F45]">0/0 từ hoàn thành</span>
+            </div>
+            <button type="button" id="learnResetBtn" class="text-xs font-bold text-[#729AB8] hover:text-[#B12B29] underline cursor-pointer">Đổi vòng 8 từ mới</button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white border border-[#142F45] overflow-hidden mb-4">
+            <div id="learnProgressBar" class="h-full bg-emerald-600 transition-all" style="width:0%"></div>
+          </div>
 
-            <div class="fc-card" id="fcCard">
-              <!-- FRONT FACE -->
-              <div class="fc-face fc-front p-5 justify-between items-center text-center" id="fcFront"></div>
-              <!-- BACK FACE -->
-              <div class="fc-face fc-back p-4 sm:p-5 justify-between" id="fcBack"></div>
+          <div id="learnQuestionBox"></div>
+          <div id="learnDoneBox" class="hidden text-center py-6">
+            <div class="text-4xl mb-2">🏆</div>
+            <h3 class="text-xl font-black text-[#142F45]">Xuất sắc! Bạn đã vượt qua vòng Học sâu!</h3>
+            <p id="learnDoneSummary" class="text-sm text-[#142F45]/80 mt-1.5"></p>
+            <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+              <button type="button" id="learnNextRoundBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+                Học vòng 8 từ tiếp theo →
+              </button>
+              <button type="button" id="learnToMatchBtn" class="manga-btn bg-[#142F45] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+                ⏱️ Thử thách Ghép thẻ
+              </button>
             </div>
           </div>
         </div>
-
-        <!-- Locked Height 3 Rating Buttons (58px) -->
-        <div class="grid grid-cols-3 gap-2.5 min-h-[58px]">
-          <button type="button" id="fcBtnForgot" class="manga-btn bg-[#FDECEA] hover:bg-[#B12B29] hover:text-white text-[#6E140B] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
-            <span class="text-xs sm:text-sm font-black leading-tight">✗ Quên</span>
-            <span class="text-[10px] font-bold opacity-80 mt-0.5">Lặp lại · 1 ngày</span>
-          </button>
-          <button type="button" id="fcBtnHard" class="manga-btn bg-[#FEF3C7] hover:bg-[#D97706] hover:text-white text-[#92400E] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
-            <span class="text-xs sm:text-sm font-black leading-tight">~ Hơi nhớ</span>
-            <span class="text-[10px] font-bold opacity-80 mt-0.5">Ôn sau 2 ngày</span>
-          </button>
-          <button type="button" id="fcBtnGood" class="manga-btn bg-[#E6F4EA] hover:bg-emerald-700 hover:text-white text-[#14532D] rounded-xl px-2 py-2 text-center flex flex-col items-center justify-center min-h-[58px]">
-            <span class="text-xs sm:text-sm font-black leading-tight">✓ Đã thuộc</span>
-            <span id="fcGoodIntervalLabel" class="text-[10px] font-bold opacity-80 mt-0.5">+1 hộp · 1 ngày</span>
-          </button>
-        </div>
-        <p class="text-center text-[11px] font-bold text-[#142F45]/65 mt-2.5">
-          Chạm thẻ để lật · Vuốt <span class="text-[#B12B29]">← Quên</span> · <span class="text-[#B45309]">↑ Hơi nhớ</span> · <span class="text-emerald-700">→ Đã thuộc</span> (hoặc phím Space &amp; 1/2/3)
-        </p>
       </div>
 
-      <!-- Session Done Card -->
-      <div id="fcDoneCard" class="hidden manga-card rounded-2xl p-6 sm:p-8 text-center bg-[#FFF8EB]">
-        <div class="text-4xl mb-2">🎉</div>
-        <h3 class="text-xl font-black text-[#142F45]" id="fcDoneTitle">Hoàn thành phiên ôn Flashcard SRS!</h3>
-        <p class="text-sm text-[#142F45]/80 mt-1.5" id="fcDoneDesc"></p>
-        <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
-          <button type="button" id="fcRestartAllBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
-            Ôn lại toàn bộ nhóm này
-          </button>
-          <button type="button" id="fcDoneHomeBtn" class="manga-btn bg-white hover:bg-[#FBF0D8] text-[#142F45] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
-            Về danh sách bài học
-          </button>
+      <!-- ==================== ACTIVITY 3: QUIZLET MATCH (Ghép thẻ tính giờ) ==================== -->
+      <div id="qzMatchPane" class="hidden">
+        <div class="manga-card rounded-2xl p-4 sm:p-5 bg-[#FFF8EB]">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-[#142F45]">Ghép nhanh 6 cặp từ (12 ô)</h3>
+              <p class="text-xs text-[#142F45]/75">Chạm 1 ô Chữ Hán và 1 ô Nghĩa tiếng Việt tương ứng để xóa sạch bảng.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-xl bg-[#142F45] text-[#FBF0D8] font-black text-sm tabular-nums" id="matchTimerDisplay">0.0s</div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border-2 border-[#142F45] text-xs font-extrabold text-[#6E140B]" id="matchBestDisplay">Kỷ lục: --</div>
+            </div>
+          </div>
+
+          <div id="matchGridBoard" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+
+          <div id="matchDoneBox" class="hidden text-center py-6">
+            <div class="text-4xl mb-2">⚡</div>
+            <h3 class="text-xl font-black text-[#142F45]" id="matchDoneTimeTitle">Hoàn thành trong 0.0 giây!</h3>
+            <p class="text-sm text-[#142F45]/80 mt-1" id="matchDoneSub"></p>
+            <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+              <button type="button" id="matchPlayAgainBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl">
+                🔄 Chơi ván mới (phá kỷ lục)
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -506,6 +735,178 @@
       </div>
     </div>
   </footer>
+
+  <!-- MODAL 1: Tập viết chữ Hán (Ô 米字格) -->
+  <div id="writeModal" class="hidden fixed inset-0 z-50 bg-[#142F45]/75 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="manga-card w-full max-w-md rounded-2xl bg-[#FFFDF7] p-5 relative">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8]">Tập viết ô 米字格</span>
+          <h3 class="text-lg font-black text-[#142F45] mt-1"><span id="writeWordTitle" class="zh"></span> <span id="writeWordPy" class="text-sm text-[#B12B29] font-bold ml-1"></span></h3>
+          <p id="writeWordVi" class="text-xs text-[#142F45]/75 font-semibold"></p>
+        </div>
+        <button type="button" id="closeWriteModalBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+      </div>
+      <div id="writeCharTabs" class="flex items-center gap-1.5 flex-wrap mb-3"></div>
+      <div class="flex justify-center mb-3">
+        <canvas id="writeCanvas" width="280" height="280" class="w-[260px] h-[260px] sm:w-[280px] sm:h-[280px]"></canvas>
+      </div>
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="writeToggleGuideBtn" class="manga-btn bg-[#FBF0D8] text-[#142F45] text-xs font-extrabold px-2.5 py-1.5 rounded-lg">👁 Ẩn/hiện chữ mờ</button>
+          <button type="button" id="writeUndoBtn" class="manga-btn bg-white text-[#142F45] text-xs font-extrabold px-2.5 py-1.5 rounded-lg">↶ Hoàn tác</button>
+          <button type="button" id="writeClearBtn" class="manga-btn bg-white text-[#B12B29] text-xs font-extrabold px-2.5 py-1.5 rounded-lg">🗑 Xóa</button>
+        </div>
+        <button type="button" id="writeSpeakBtn" class="manga-btn bg-[#142F45] text-[#FBF0D8] text-xs font-extrabold px-3 py-1.5 rounded-lg">🔊 Nghe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Luyện nói & Chấm phát âm (zh-CN) -->
+  <div id="speakModal" class="hidden fixed inset-0 z-50 bg-[#142F45]/75 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="manga-card w-full max-w-md rounded-2xl bg-[#FFFDF7] p-5 relative">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#142F45] text-[#FBF0D8]">Luyện nói &amp; chấm phát âm</span>
+        <button type="button" id="closeSpeakModalBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+      </div>
+      <div class="text-center py-2">
+        <div id="speakTargetZh" class="zh text-4xl font-black text-[#142F45]"></div>
+        <div id="speakTargetPy" class="text-base font-bold text-[#B12B29] mt-1"></div>
+        <div id="speakTargetVi" class="text-sm font-semibold text-[#142F45]/80 mt-0.5"></div>
+      </div>
+      <div class="flex items-center justify-center gap-3 my-4">
+        <button type="button" id="speakModelBtn" class="manga-btn bg-[#FBF0D8] text-[#142F45] text-xs font-extrabold px-3.5 py-2.5 rounded-xl">🔊 Nghe mẫu</button>
+        <button type="button" id="speakModelSlowBtn" class="manga-btn bg-[#729AB8] text-white text-xs font-extrabold px-3 py-2.5 rounded-xl">🐢 Chậm</button>
+        <button type="button" id="speakRecordBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-xs font-extrabold px-4 py-2.5 rounded-xl">🎤 Bấm để nói</button>
+      </div>
+      <div id="speakStatusBox" class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5 text-center text-xs sm:text-sm text-[#142F45] min-h-[76px] flex flex-col justify-center">
+        Bấm <strong>🎤 Bấm để nói</strong> rồi đọc rõ tiếng Trung vào micro (hỗ trợ tốt trên Chrome/Edge/Safari).
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Sổ tay câu sai -->
+  <div id="wrongLogModal" class="hidden fixed inset-0 z-50 bg-[#142F45]/75 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="manga-card w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#FFFDF7] p-5 flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b-2 border-[#FBF0D8]">
+        <div>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8]">Sổ tay câu sai tự động</span>
+          <h3 class="text-lg font-black text-[#142F45] mt-1">Ôn lại các câu bạn từng làm nhầm (<span id="wrongModalCount">0</span>)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="clearAllWrongBtn" class="text-xs font-bold text-[#B12B29] underline cursor-pointer">Xóa tất cả</button>
+          <button type="button" id="closeWrongLogModalBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="wrongLogList" class="mt-3 space-y-3 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Thi thử New HSK 2 (Chuẩn HSK 3.0) -->
+  <div id="mockExamModal" class="hidden fixed inset-0 z-50 bg-[#142F45]/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="manga-card w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[#FFFDF7] p-4 sm:p-6 flex flex-col">
+      <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b-2 border-[#142F45]/15">
+        <div>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8]">Format chuẩn HSK 2 (3.0) · 听力 + 阅读 + 书写</span>
+          <h3 class="text-lg font-black text-[#142F45] mt-0.5">Kiểm tra / Thi thử New HSK 2</h3>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="mockTimerBadge" class="hidden px-3 py-1 rounded-xl bg-[#142F45] text-[#FBF0D8] font-black text-sm tracking-wider">⏱ 55:00</span>
+          <button type="button" id="closeMockExamBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: Setup screen (manual lesson picker + mode) -->
+      <div id="mockSetupView" class="mt-3 space-y-4 overflow-y-auto pr-1 flex-1">
+        <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3.5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+            <span class="font-black text-sm text-[#142F45]">1. Chọn bài muốn đưa vào đề (<span id="mockSelectedCount">15</span>/15 bài)</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-mock-preset="ALL" class="px-2 py-1 rounded-lg bg-[#FBF0D8] border border-[#142F45]/30 text-[11px] font-bold cursor-pointer">Tất cả</button>
+              <button type="button" data-mock-preset="1-5" class="px-2 py-1 rounded-lg bg-white border border-[#142F45]/30 text-[11px] font-bold cursor-pointer">Bài 1–5</button>
+              <button type="button" data-mock-preset="6-10" class="px-2 py-1 rounded-lg bg-white border border-[#142F45]/30 text-[11px] font-bold cursor-pointer">Bài 6–10</button>
+              <button type="button" data-mock-preset="11-15" class="px-2 py-1 rounded-lg bg-white border border-[#142F45]/30 text-[11px] font-bold cursor-pointer">Bài 11–15</button>
+              <button type="button" data-mock-preset="NONE" class="px-2 py-1 rounded-lg bg-white border border-[#B12B29]/40 text-[#B12B29] text-[11px] font-bold cursor-pointer">Bỏ chọn</button>
+            </div>
+          </div>
+          <div id="mockLessonCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3.5">
+            <div class="font-black text-sm text-[#142F45] mb-2">2. Cấu trúc đề chuẩn HSK 2 (3.0)</div>
+            <label class="flex items-start gap-2 text-xs font-bold text-[#142F45] mb-2 cursor-pointer">
+              <input type="radio" name="mockMode" value="full60" checked class="mt-0.5 accent-[#B12B29]" />
+              <span><strong>Chuẩn 3.0 đầy đủ (60 câu · 55 phút)</strong><br/><span class="font-normal text-[#142F45]/75">25 Nghe · 25 Đọc · 10 Viết (5 Bộ thủ + 5 Tự gõ) · Thang 300</span></span>
+            </label>
+            <label class="flex items-start gap-2 text-xs font-bold text-[#142F45] cursor-pointer">
+              <input type="radio" name="mockMode" value="quick20" class="mt-0.5 accent-[#B12B29]" />
+              <span><strong>Rút gọn đúng tỷ trọng (20 câu · 18 phút)</strong><br/><span class="font-normal text-[#142F45]/75">8 Nghe · 8 Đọc · 4 Viết (2 Bộ thủ + 2 Tự gõ) · Thang 300</span></span>
+            </label>
+          </div>
+          <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="font-black text-sm text-[#142F45] mb-2">3. Tùy chọn hiển thị</div>
+              <label class="flex items-center gap-2 text-xs font-bold text-[#142F45] cursor-pointer">
+                <input type="checkbox" id="mockHidePinyinChk" checked class="w-4 h-4 accent-[#B12B29]" />
+                <span>Ẩn Pinyin để rèn nhận diện mặt chữ thật (Khuyên dùng)</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-[#729AB8] mt-3">Chuẩn đạt HSK 2 (3.0): <strong>≥ 180 / 300 điểm</strong> (tính tổng cả 3 kỹ năng).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Active exam body -->
+      <div id="mockExamResultBanner" class="hidden mt-3 rounded-xl border-2 border-[#142F45] bg-[#E6F4EA] p-4 text-sm font-bold text-[#142F45]"></div>
+      <div id="mockExamBody" class="hidden mt-3 space-y-3.5 overflow-y-auto pr-1 flex-1"></div>
+
+      <div class="pt-3 mt-3 border-t-2 border-[#142F45]/15 flex items-center justify-between flex-wrap gap-2">
+        <button type="button" id="mockBackSetupBtn" class="hidden manga-btn bg-white text-[#142F45] text-xs font-extrabold px-3.5 py-2 rounded-xl">← Chọn lại bài</button>
+        <button type="button" id="mockNewExamBtn" class="hidden manga-btn bg-white text-[#142F45] text-xs font-extrabold px-3.5 py-2 rounded-xl">🔀 Đổi bộ câu hỏi</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button type="button" id="mockStartBtn" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-sm font-black px-5 py-2.5 rounded-xl">Bắt đầu làm đề →</button>
+          <button type="button" id="mockSubmitBtn" class="hidden manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] text-sm font-black px-5 py-2.5 rounded-xl">Nộp bài &amp; Chấm điểm (Thang 300)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Sao lưu & Đồng bộ tiến độ (Tương thích Code.gs cũ!) -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-[#142F45]/75 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="manga-card w-full max-w-lg rounded-2xl bg-[#FFFDF7] p-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#142F45] text-[#FBF0D8]">Giữ nguyên dữ liệu học tập</span>
+          <h3 class="text-lg font-black text-[#142F45] mt-1">Sao lưu &amp; Đồng bộ Điện thoại ↔ Máy tính</h3>
+        </div>
+        <button type="button" id="closeSyncModalBtn" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-white font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-[#142F45]">
+        <div class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5">
+          <div class="font-black text-[#142F45] mb-1">1. Chuyển dữ liệu nhanh bằng Mã sao lưu (không cần sửa Code.gs)</div>
+          <p class="text-xs text-[#142F45]/75 mb-2.5">Bao gồm: từ đã thuộc, tiến độ Flashcard SRS, từ đánh sao ⭐, điểm các bài, chuỗi ngày học và sổ tay câu sai.</p>
+          <div class="flex items-center gap-2 flex-wrap mb-2">
+            <button type="button" id="exportBackupBtn" class="manga-btn bg-[#142F45] text-[#FBF0D8] text-xs font-extrabold px-3.5 py-2 rounded-lg">📋 Tạo &amp; Copy mã sao lưu</button>
+            <button type="button" id="importBackupBtn" class="manga-btn bg-[#B12B29] text-[#FBF0D8] text-xs font-extrabold px-3.5 py-2 rounded-lg">📥 Khôi phục từ mã bên dưới</button>
+          </div>
+          <textarea id="backupCodeBox" rows="3" placeholder="Mã sao lưu sẽ hiện ở đây, hoặc dán mã từ thiết bị khác vào đây để khôi phục..." class="w-full rounded-lg border-2 border-[#142F45]/40 p-2 text-[11px] font-mono bg-[#FFF8EB]"></textarea>
+        </div>
+
+        <div class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5">
+          <div class="font-black text-[#142F45] mb-1">2. Đồng bộ đám mây Google Sheets (tùy chọn)</div>
+          <p class="text-xs text-[#142F45]/75 mb-2">Điểm làm bài vẫn tự động gửi về tab <strong>KetQua</strong> như cũ. Nút dưới chỉ dùng khi sau này bạn cập nhật thêm hàm đồng bộ tiến độ trong Apps Script.</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="cloudPushBtn" class="manga-btn bg-[#FBF0D8] text-[#142F45] text-xs font-extrabold px-3 py-1.5 rounded-lg">↑ Đẩy tiến độ lên Sheets</button>
+            <button type="button" id="cloudPullBtn" class="manga-btn bg-[#FBF0D8] text-[#142F45] text-xs font-extrabold px-3 py-1.5 rounded-lg">↓ Tải tiến độ từ Sheets</button>
+          </div>
+          <div id="cloudSyncStatus" class="text-[11px] font-semibold text-[#729AB8] mt-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Login Modal (Independent HSK 2 Auth) -->
   <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#142F45]/95 backdrop-blur-md p-4">
@@ -3761,10 +4162,17 @@ const HSK2_VOCAB_MNEMONICS = {
       activeLessonId: null,
       activeSkill: "vocab",
       masteredVocab: {},
-      srs: {}, // { "hsk2-01::你好": true }
+      srs: {},
+      starredVocab: {},
+      matchBest: {}, // { "hsk2-01::你好": true }
       skillScores: {},   // { "hsk2-01::vocab": { score: 5, total: 5 } }
       showPinyin: true,
-      showVi: true
+      showVi: true,
+      voiceMode: "online",
+      darkMode: false,
+      zhScale: "normal",
+      streak: { count: 0, lastDate: "", todayCount: 0, todayDate: "" },
+      wrongLog: {}
     };
 
     // Match game transient state
@@ -3778,7 +4186,14 @@ const HSK2_VOCAB_MNEMONICS = {
           if (parsed && typeof parsed === "object") {
             state.masteredVocab = parsed.masteredVocab || {};
           state.srs = parsed.srs || {};
+          state.starredVocab = parsed.starredVocab || {};
+          state.matchBest = parsed.matchBest || {};
             state.skillScores = parsed.skillScores || {};
+            if (parsed.voiceMode === "device" || parsed.voiceMode === "online") state.voiceMode = parsed.voiceMode;
+            if (typeof parsed.darkMode === "boolean") state.darkMode = parsed.darkMode;
+            if (parsed.zhScale === "normal" || parsed.zhScale === "large" || parsed.zhScale === "xlarge") state.zhScale = parsed.zhScale;
+            if (parsed.streak && typeof parsed.streak === "object") state.streak = parsed.streak;
+            if (parsed.wrongLog && typeof parsed.wrongLog === "object") state.wrongLog = parsed.wrongLog;
             if (parsed.user && !parsed.user.isDemo && parsed.user.zalo) state.user = parsed.user;
           }
         }
@@ -3791,7 +4206,14 @@ const HSK2_VOCAB_MNEMONICS = {
           user: state.user,
           masteredVocab: state.masteredVocab,
           srs: state.srs,
-          skillScores: state.skillScores
+          starredVocab: state.starredVocab,
+          matchBest: state.matchBest,
+          skillScores: state.skillScores,
+          voiceMode: state.voiceMode,
+          darkMode: state.darkMode,
+          zhScale: state.zhScale,
+          streak: state.streak,
+          wrongLog: state.wrongLog
         }));
       } catch (e) {}
     }
@@ -3810,22 +4232,213 @@ const HSK2_VOCAB_MNEMONICS = {
       }, 2800);
     }
 
-    function speakZh(text, rate = 0.95) {
+    let speakSeq = 0;
+    let currentSpeakAudio = null;
+    let speakTimer = null;
+    let cachedZhVoice = null;
+
+    function pickBestZhVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const zhVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("zh"));
+      if (!zhVoices.length) return null;
+
+      const scoreVoice = v => {
+        const lang = (v.lang || "").toLowerCase().replace("_", "-");
+        const name = (v.name || "").toLowerCase();
+        let s = 0;
+        if (lang === "zh-cn") s += 100;
+        else if (lang.startsWith("zh-cn")) s += 90;
+        else if (lang === "zh-tw") s += 20;
+        else if (lang === "zh-hk" || name.includes("cantonese") || name.includes("sinji")) s -= 80;
+
+        if (/natural|neural|online/.test(name)) s += 120;
+        if (/xiaoxiao|yunxi|xiaoyi|yunjian|xiaochen|xiaohan|xiaomeng|xiaomo|xiaoqiu|xiaorui|xiaoshuang|xiaoxuan|xiaoyan|xiaoyou/.test(name)) s += 110;
+        if (name.includes("google") && (lang.includes("cn") || name.includes("普通话"))) s += 85;
+        if (/tingting|ting-ting|shanshan|lili|meijia/.test(name)) s += 70;
+        if (/enhanced|premium/.test(name)) s += 40;
+        if (v.localService === false && lang.includes("cn")) s += 15;
+        return s;
+      };
+
+      const sorted = [...zhVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+      cachedZhVoice = sorted[0] || null;
+      return cachedZhVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      pickBestZhVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+        window.speechSynthesis.onvoiceschanged = pickBestZhVoice;
+      }
+    }
+
+    function stopSpeakZh() {
+      speakSeq++;
+      if (speakTimer) {
+        clearTimeout(speakTimer);
+        speakTimer = null;
+      }
+      if (currentSpeakAudio) {
+        try {
+          currentSpeakAudio.onended = null;
+          currentSpeakAudio.onerror = null;
+          currentSpeakAudio.pause();
+          currentSpeakAudio.removeAttribute("src");
+        } catch (e) {}
+        currentSpeakAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function splitZhChunks(rawText) {
+      const cleaned = String(rawText || "")
+        .replace(/\s+/g, " ")
+        .replace(/\.\.\.|……/g, "，")
+        .trim();
+      if (!cleaned) return [];
+      const primary = cleaned.split(/(?<=[。！？；\n])/).map(s => s.trim()).filter(Boolean);
+      const chunks = [];
+      for (const seg of primary) {
+        if (seg.length <= 68) {
+          chunks.push(seg);
+        } else {
+          const subs = seg.split(/(?<=[，、,])/).map(s => s.trim()).filter(Boolean);
+          let buf = "";
+          for (const sub of subs) {
+            if ((buf + sub).length <= 68) {
+              buf += sub;
+            } else {
+              if (buf) chunks.push(buf);
+              buf = sub;
+            }
+          }
+          if (buf) chunks.push(buf);
+        }
+      }
+      return chunks.length ? chunks : [cleaned];
+    }
+
+    function speakZhDevice(chunks, rate, seq) {
+      if (seq !== speakSeq) return;
       if (!("speechSynthesis" in window)) {
         showToast("Trình duyệt không hỗ trợ đọc tự động.", "error");
         return;
       }
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "zh-CN";
-        utter.rate = rate;
-        const voices = window.speechSynthesis.getVoices();
-        const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("zh"));
-        if (zhVoice) utter.voice = zhVoice;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        showToast("Không thể phát âm thanh trên thiết bị này.", "error");
+      const list = Array.isArray(chunks) ? chunks : splitZhChunks(chunks);
+      if (!list.length) return;
+
+      const startSpeaking = () => {
+        if (seq !== speakSeq) return;
+        const voice = cachedZhVoice || pickBestZhVoice();
+        let idx = 0;
+
+        const next = () => {
+          if (seq !== speakSeq || idx >= list.length) return;
+          const utter = new SpeechSynthesisUtterance(list[idx]);
+          utter.lang = "zh-CN";
+          utter.rate = Math.max(0.6, Math.min(1.25, rate));
+          utter.pitch = 1.0;
+          if (voice) utter.voice = voice;
+          utter.onend = () => {
+            idx++;
+            if (idx < list.length && seq === speakSeq) {
+              speakTimer = setTimeout(next, 90);
+            }
+          };
+          utter.onerror = () => {
+            idx++;
+            if (idx < list.length && seq === speakSeq) {
+              speakTimer = setTimeout(next, 90);
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        };
+        next();
+      };
+
+      const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if (wasBusy) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speakTimer = setTimeout(startSpeaking, 55);
+      } else {
+        startSpeaking();
+      }
+    }
+
+    function speakZhOnline(chunks, rate, seq) {
+      if (seq !== speakSeq || !chunks.length) return;
+      let idx = 0;
+
+      const playChunk = () => {
+        if (seq !== speakSeq || idx >= chunks.length) return;
+        const chunk = chunks[idx];
+        const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(chunk)}&le=zh`;
+        const audio = new Audio(url);
+        currentSpeakAudio = audio;
+        try {
+          audio.preservesPitch = true;
+          audio.mozPreservesPitch = true;
+          audio.webkitPreservesPitch = true;
+        } catch (e) {}
+        audio.playbackRate = Math.max(0.65, Math.min(1.25, rate));
+
+        let fellBack = false;
+        const fallbackToDevice = () => {
+          if (fellBack || seq !== speakSeq) return;
+          fellBack = true;
+          currentSpeakAudio = null;
+          speakZhDevice(chunks.slice(idx), rate, seq);
+        };
+
+        audio.onended = () => {
+          if (seq !== speakSeq) return;
+          currentSpeakAudio = null;
+          idx++;
+          if (idx < chunks.length) {
+            speakTimer = setTimeout(playChunk, 120);
+          }
+        };
+        audio.onerror = fallbackToDevice;
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(fallbackToDevice);
+        }
+      };
+
+      playChunk();
+    }
+
+    function speakZh(text, rate = 0.95) {
+      const chunks = splitZhChunks(text);
+      if (!chunks.length) return;
+      stopSpeakZh();
+      const seq = speakSeq;
+      if (state.voiceMode === "device" || !navigator.onLine) {
+        speakZhDevice(chunks, rate, seq);
+      } else {
+        speakZhOnline(chunks, rate, seq);
+      }
+    }
+
+    function updateVoiceModeUI() {
+      const lbl = document.getElementById("voiceModeLabel");
+      const btn = document.getElementById("voiceModeBtn");
+      if (!lbl || !btn) return;
+      if (state.voiceMode === "device") {
+        lbl.textContent = "Giọng thiết bị";
+        btn.title = "Đang dùng giọng đọc trên thiết bị (Offline). Bấm để chuyển sang giọng tự nhiên Online.";
+      } else {
+        lbl.textContent = "Giọng tự nhiên";
+        btn.title = "Đang dùng giọng đọc tự nhiên (Online). Bấm để chuyển sang giọng thiết bị (Offline).";
       }
     }
 
@@ -3911,6 +4524,8 @@ const HSK2_VOCAB_MNEMONICS = {
       document.getElementById("statLessons").textContent = `${completedLessons}/15`;
       document.getElementById("statVocab").textContent = `${vocabCount}/${TOTAL_VOCAB}`;
       document.getElementById("statScore").textContent = totalScore;
+      updateStreakUI();
+      updateWrongLogBadge();
     }
 
     function renderLessonGrid() {
@@ -4133,7 +4748,11 @@ const HSK2_VOCAB_MNEMONICS = {
                         <span class="zh text-2xl font-black text-[#142F45]">${v.hanzi}</span>
                         <span class="ml-1.5 text-xs font-bold text-[#B12B29]">${v.pinyin}</span>
                       </div>
-                      <button type="button" data-speak="${v.hanzi}" class="w-8 h-8 rounded-lg border-2 border-[#142F45] bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white text-xs font-bold shrink-0 cursor-pointer" title="Nghe phát âm">🔊</button>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-speak="${v.hanzi}" class="w-7 h-7 rounded-lg border-2 border-[#142F45] bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white text-[11px] font-bold cursor-pointer" title="Nghe phát âm">🔊</button>
+                        <button type="button" data-practice-speak="${v.hanzi}" data-py="${(v.pinyin || '').replace(/"/g, '&quot;')}" data-vi="${(v.vi || '').replace(/"/g, '&quot;')}" class="w-7 h-7 rounded-lg border-2 border-[#142F45] bg-white hover:bg-[#B12B29] hover:text-white text-[11px] font-bold cursor-pointer" title="Luyện nói chấm phát âm">🎤</button>
+                        <button type="button" data-practice-write="${v.hanzi}" data-py="${(v.pinyin || '').replace(/"/g, '&quot;')}" data-vi="${(v.vi || '').replace(/"/g, '&quot;')}" class="w-7 h-7 rounded-lg border-2 border-[#142F45] bg-white hover:bg-[#142F45] hover:text-[#FBF0D8] text-[11px] font-bold cursor-pointer" title="Tập viết chữ Hán ô 米字格">✍️</button>
+                      </div>
                     </div>
                     <div class="mt-1 flex items-center gap-1.5">
                       <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#729AB8]/25 text-[#142F45]">${v.pos}</span>
@@ -4488,7 +5107,20 @@ const HSK2_VOCAB_MNEMONICS = {
           if (w.type === "radical") {
             const chosen = radSelected[idx];
             const ok = chosen === w.ans;
-            if (ok) score++;
+            if (ok) {
+              score++;
+            } else {
+              state.wrongLog[`w_rad::${lesson.id}::${idx}`] = {
+                lessonId: lesson.id,
+                skill: "Viết · Bộ thủ",
+                q: w.q || w.prompt || "",
+                audio: "",
+                opts: w.opts || [],
+                ans: w.ans,
+                exp: w.exp || "",
+                ts: Date.now()
+              };
+            }
             panel.querySelectorAll(`[data-w-rad-q="${idx}"]`).forEach(b => {
               const oi = Number(b.dataset.wRadO);
               b.classList.remove("selected", "correct", "wrong");
@@ -4510,6 +5142,176 @@ const HSK2_VOCAB_MNEMONICS = {
         document.getElementById("wqPostNav").innerHTML = renderPostGradeNav("writing", lesson.id);
         syncScoreToSheets(lesson.id, "writing", score, total);
       });
+
+      // === V11: No-Pinyin Hanzi Recognition & Active Typing Drills ===
+      if (lesson.vocab && lesson.vocab.length >= 4) {
+        const poolAll = [...lesson.vocab];
+        const pickN = (arr, n) => arr.slice(0, Math.min(n, arr.length));
+        const recogItems = pickN([...poolAll].sort((a, b) => a.hanzi.localeCompare(b.hanzi)), 5).map(v => {
+          const dist = poolAll.filter(x => x.hanzi !== v.hanzi).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.vi);
+          const opts = [...dist, v.vi].sort(() => Math.random() - 0.5);
+          return { hanzi: v.hanzi, pinyin: v.pinyin, vi: v.vi, opts, ans: opts.indexOf(v.vi) };
+        });
+        const typeViItems = pickN([...poolAll].reverse(), 5).map(v => ({
+          hanzi: v.hanzi, pinyin: v.pinyin, vi: v.vi, pos: v.pos || ""
+        }));
+        const clozeCandidates = poolAll.filter(v => v.exZh && v.exZh.includes(v.hanzi) && v.exVi);
+        const clozeItems = pickN(clozeCandidates, 4).map(v => ({
+          hanzi: v.hanzi,
+          pinyin: v.pinyin,
+          vi: v.vi,
+          clozeZh: v.exZh.replace(v.hanzi, " ______ "),
+          fullZh: v.exZh,
+          exVi: v.exVi
+        }));
+
+        const npWrap = document.createElement("div");
+        npWrap.className = "manga-card rounded-2xl p-5 mt-5 bg-[#FFFDF7]";
+        npWrap.innerHTML = `
+          <div class="flex items-start justify-between flex-wrap gap-2 mb-4 pb-3 border-b-2 border-[#FBF0D8]">
+            <div>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-[#B12B29] text-[#FBF0D8]">Mới · Rèn phản xạ thật</span>
+              <h3 class="text-lg font-black text-[#142F45] mt-1">Luyện nhận diện mặt chữ &amp; tự gõ chữ Hán (KHÔNG Pinyin)</h3>
+              <p class="text-xs text-[#142F45]/75 mt-0.5">Hoàn toàn ẩn Pinyin để kiểm tra học sinh có thực sự nhớ mặt chữ và tự gõ được từ mới bài này hay không.</p>
+            </div>
+          </div>
+
+          <!-- A: No-Pinyin Hanzi -> Vietnamese MCQ -->
+          <div class="mb-5">
+            <h4 class="font-black text-sm text-[#142F45] mb-2.5">A. Nhìn chữ Hán (không Pinyin) → Chọn nghĩa đúng (${recogItems.length} câu)</h4>
+            <div class="space-y-2.5">
+              ${recogItems.map((it, idx) => `
+                <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3" data-np-recog="${idx}">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="zh text-2xl font-black text-[#142F45]">${idx + 1}. ${it.hanzi}</span>
+                    <button type="button" data-speak="${it.hanzi}" class="text-xs font-bold px-2 py-1 rounded bg-[#FBF0D8] border border-[#142F45]/30 cursor-pointer">🔊 Nghe</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${it.opts.map((opt, oi) => `
+                      <button type="button" data-np-rq="${idx}" data-np-ro="${oi}" class="opt-btn rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-left">
+                        <span class="font-black mr-1">${String.fromCharCode(65 + oi)}.</span>${opt}
+                      </button>
+                    `).join("")}
+                  </div>
+                  <div class="np-rfb hidden mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5"></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- B: Vietnamese -> Type Hanzi directly -->
+          <div class="mb-5">
+            <h4 class="font-black text-sm text-[#142F45] mb-2.5">B. Tự gõ chữ Hán từ nghĩa tiếng Việt (${typeViItems.length} câu)</h4>
+            <div class="space-y-2.5">
+              ${typeViItems.map((it, idx) => `
+                <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3" data-np-type="${idx}">
+                  <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                    <div class="text-sm font-bold text-[#142F45]">
+                      ${idx + 1}. <span class="text-[#6E140B]">${it.vi}</span>
+                      ${it.pos ? `<span class="ml-1.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#729AB8]/25 text-[#142F45]">${it.pos}</span>` : ""}
+                    </div>
+                    <button type="button" data-np-hint="${idx}" class="text-[11px] font-bold text-[#729AB8] underline cursor-pointer">Gợi ý Pinyin</button>
+                  </div>
+                  <div id="npHint-${idx}" class="hidden text-xs font-bold text-[#B12B29] mb-1.5">Gợi ý: ${it.pinyin}</div>
+                  <input type="text" data-np-tinput="${idx}" placeholder="Chuyển bàn phím tiếng Trung và gõ chữ Hán..." class="w-full rounded-xl border-2 border-[#142F45]/40 px-3 py-2 text-sm zh focus:outline-none focus:ring-2 focus:ring-[#B12B29]" />
+                  <div class="np-tfb hidden mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh"></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          ${clozeItems.length ? `
+          <!-- C: No-Pinyin Cloze Context Typing -->
+          <div class="mb-4">
+            <h4 class="font-black text-sm text-[#142F45] mb-2.5">C. Điền chữ Hán vào câu ngữ cảnh không Pinyin (${clozeItems.length} câu)</h4>
+            <div class="space-y-2.5">
+              ${clozeItems.map((it, idx) => `
+                <div class="rounded-xl border-2 border-[#142F45]/20 bg-white p-3" data-np-cloze="${idx}">
+                  <div class="zh text-base font-black text-[#142F45]">${idx + 1}. ${it.clozeZh}</div>
+                  <div class="text-xs text-[#142F45]/75 mt-0.5 mb-2">Nghĩa câu: ${it.exVi}</div>
+                  <input type="text" data-np-cinput="${idx}" placeholder="Gõ từ chữ Hán còn thiếu..." class="w-full rounded-xl border-2 border-[#142F45]/40 px-3 py-2 text-sm zh focus:outline-none focus:ring-2 focus:ring-[#B12B29]" />
+                  <div class="np-cfb hidden mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh"></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>` : ""}
+
+          <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
+            <div id="npResult" class="text-sm font-black text-[#142F45]"></div>
+            <button type="button" id="gradeNoPinyinBtn" class="manga-btn bg-[#142F45] hover:bg-[#1B3D59] text-[#FBF0D8] font-bold px-5 py-2.5 rounded-xl text-sm">
+              Chấm phần Không Pinyin
+            </button>
+          </div>
+        `;
+        panel.appendChild(npWrap);
+
+        const npRecogAns = {};
+        npWrap.querySelectorAll("[data-np-rq]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const qi = Number(btn.dataset.npRq);
+            npRecogAns[qi] = Number(btn.dataset.npRo);
+            npWrap.querySelectorAll(`[data-np-rq="${qi}"]`).forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+        });
+        npWrap.querySelectorAll("[data-np-hint]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const el = npWrap.querySelector(`#npHint-${btn.dataset.npHint}`);
+            if (el) el.classList.toggle("hidden");
+          });
+        });
+        npWrap.querySelector("#gradeNoPinyinBtn")?.addEventListener("click", () => {
+          let sc = 0;
+          const tot = recogItems.length + typeViItems.length + clozeItems.length;
+
+          recogItems.forEach((it, idx) => {
+            const chosen = npRecogAns[idx];
+            const ok = chosen === it.ans;
+            if (ok) sc++;
+            else {
+              state.wrongLog[`np_r::${lesson.id}::${it.hanzi}`] = {
+                lessonId: lesson.id, skill: "Không Pinyin · Nhận diện",
+                q: `Nhận diện chữ Hán: ${it.hanzi}`, audio: "", opts: it.opts, ans: it.ans,
+                exp: `${it.hanzi} (${it.pinyin}) = ${it.vi}`, ts: Date.now()
+              };
+            }
+            npWrap.querySelectorAll(`[data-np-rq="${idx}"]`).forEach(b => {
+              const oi = Number(b.dataset.npRo);
+              b.classList.remove("selected", "correct", "wrong");
+              if (oi === it.ans) b.classList.add("correct");
+              else if (oi === chosen && !ok) b.classList.add("wrong");
+            });
+            const fb = npWrap.querySelector(`[data-np-recog="${idx}"] .np-rfb`);
+            fb.classList.remove("hidden");
+            fb.className = `np-rfb mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 ${ok ? "bg-[#E6F4EA] text-[#14532D]" : "bg-[#FDECEA] text-[#6E140B]"}`;
+            fb.textContent = ok ? `✓ Chính xác! ${it.hanzi} (${it.pinyin})` : `✕ Đáp án đúng: ${it.vi} (${it.pinyin})`;
+          });
+
+          typeViItems.forEach((it, idx) => {
+            const inp = npWrap.querySelector(`[data-np-tinput="${idx}"]`);
+            const ok = normalizeZh(inp.value) === normalizeZh(it.hanzi);
+            if (ok) sc++;
+            const fb = npWrap.querySelector(`[data-np-type="${idx}"] .np-tfb`);
+            fb.classList.remove("hidden");
+            fb.className = `np-tfb mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh ${ok ? "bg-[#E6F4EA] text-[#14532D]" : "bg-[#FDECEA] text-[#6E140B]"}`;
+            fb.textContent = ok ? `✓ Đúng! ${it.hanzi} (${it.pinyin})` : `✕ Đáp án: ${it.hanzi} (${it.pinyin})`;
+          });
+
+          clozeItems.forEach((it, idx) => {
+            const inp = npWrap.querySelector(`[data-np-cinput="${idx}"]`);
+            const ok = normalizeZh(inp.value) === normalizeZh(it.hanzi);
+            if (ok) sc++;
+            const fb = npWrap.querySelector(`[data-np-cloze="${idx}"] .np-cfb`);
+            fb.classList.remove("hidden");
+            fb.className = `np-cfb mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh ${ok ? "bg-[#E6F4EA] text-[#14532D]" : "bg-[#FDECEA] text-[#6E140B]"}`;
+            fb.textContent = ok ? `✓ Chuẩn xác! ${it.fullZh} (${it.pinyin})` : `✕ Từ cần điền: ${it.hanzi} (${it.pinyin}) — ${it.fullZh}`;
+          });
+
+          npWrap.querySelector("#npResult").textContent = `Kết quả Không Pinyin: ${sc}/${tot} câu (${Math.round((sc / tot) * 100)}%)`;
+          recordStudyActivity();
+          updateWrongLogBadge();
+        });
+      }
     }
 
     // ==================== TAB 5: TRANSLATION (译 — Dịch hai chiều Việt–Trung & Trung–Việt) ====================
@@ -4747,7 +5549,21 @@ const HSK2_VOCAB_MNEMONICS = {
       items.forEach((item, idx) => {
         const chosen = mcqAnswers[prefix] ? mcqAnswers[prefix][idx] : undefined;
         const ok = chosen === item.ans;
-        if (ok) score++;
+        if (ok) {
+          score++;
+        } else if (state.activeLessonId) {
+          const skillNameMap = { vqResult: "Từ vựng", gqResult: "Ngữ pháp", rqResult: "Đọc hiểu", lqResult: "Nghe hiểu" };
+          state.wrongLog[`${resultElId}::${state.activeLessonId}::${idx}`] = {
+            lessonId: state.activeLessonId,
+            skill: skillNameMap[resultElId] || "Bài tập",
+            q: item.q || item.prompt || "",
+            audio: item.audio || "",
+            opts: item.opts || [],
+            ans: item.ans,
+            exp: item.exp || item.vi || "",
+            ts: Date.now()
+          };
+        }
         panel.querySelectorAll(`[data-mcq-prefix="${prefix}"][data-mcq-q="${idx}"]`).forEach(b => {
           const oi = Number(b.dataset.mcqO);
           b.classList.remove("selected", "correct", "wrong");
@@ -4771,6 +5587,8 @@ const HSK2_VOCAB_MNEMONICS = {
             ${renderPostGradeNav(sk, state.activeLessonId)}
           </div>`;
       }
+      recordStudyActivity();
+      updateWrongLogBadge();
       return { score, total };
     }
 
@@ -4924,9 +5742,10 @@ const HSK2_VOCAB_MNEMONICS = {
     });
 
 
-    // ==================== FLASHCARD SRS ENGINE (5-BOX LEITNER: 1 · 3 · 7 · 15 · 30 NGÀY) ====================
-    const SRS_INTERVALS = [1, 3, 7, 15, 30]; // days for level 1..5
+    // ==================== QUIZLET-STYLE FLASHCARD + LEARN + MATCH ENGINE ====================
+    const SRS_INTERVALS = [1, 3, 7, 15, 30];
     const DAY_MS = 24 * 60 * 60 * 1000;
+    const ROUND_SIZE = 15;
 
     function getAllVocabCards() {
       const list = [];
@@ -4962,28 +5781,44 @@ const HSK2_VOCAB_MNEMONICS = {
       const all = getAllVocabCards();
       const dueCount = all.filter(c => isCardDue(c.key)).length;
       const masteredCount = all.filter(c => getSrsRecord(c.key).level >= 4 || state.masteredVocab[c.key]).length;
+      const starCount = Object.keys(state.starredVocab).filter(k => state.starredVocab[k]).length;
       const el = document.getElementById("dashSrsSummary");
       if (el) {
-        el.innerHTML = `Hôm nay có <strong class="text-[#B12B29]">${dueCount} từ</strong> đến hạn ôn · <strong>${masteredCount}/${all.length}</strong> từ đã thuộc · Vuốt <strong>← Quên · ↑ Hơi nhớ · → Đã thuộc</strong> kèm minh họa &amp; mẹo chiết tự.`;
+        el.innerHTML = `Hôm nay có <strong class="text-[#B12B29]">${dueCount} từ</strong> đến hạn · <strong>${masteredCount}/${all.length}</strong> đã thuộc · <strong>${starCount} ⭐ từ khó</strong> · Học kiểu Quizlet: <strong>Thẻ ghi nhớ · Học sâu · Ghép thẻ</strong>.`;
       }
     }
 
     const fcState = {
-      scope: "DUE", // "DUE" | "ALL" | "hsk2-01".."hsk2-15"
-      mode: "hanzi", // "hanzi" | "audio" | "vi"
+      activity: "cards", // "cards" | "learn" | "match"
+      scope: "DUE",      // "DUE" | "STARRED" | "ALL" | "hsk2-01".."hsk2-15"
+      mode: "hanzi",     // "hanzi" | "audio" | "vi"
+      autoPlay: false,
       queue: [],
+      remainingPool: [],
       doneCount: 0,
       totalInitial: 0,
       flipped: false,
       reviewedInSession: 0,
-      masteredInSession: 0
+      masteredInSession: 0,
+      knownCards: [],
+      missedCards: []
     };
+
+    function getPoolForScope(scope) {
+      const all = getAllVocabCards();
+      if (scope === "STARRED") return all.filter(c => !!state.starredVocab[c.key]);
+      if (scope === "DUE") return all.filter(c => isCardDue(c.key));
+      if (scope === "ALL") return all;
+      return all.filter(c => c.lessonId === scope);
+    }
 
     function populateFcScopeSelect() {
       const sel = document.getElementById("fcScopeSelect");
       const all = getAllVocabCards();
       const dueAll = all.filter(c => isCardDue(c.key)).length;
+      const starCnt = all.filter(c => !!state.starredVocab[c.key]).length;
       let opts = `<option value="DUE">🔥 Từ đến hạn hôm nay (${dueAll} từ)</option>`;
+      opts += `<option value="STARRED">⭐ Từ khó đã đánh dấu (${starCnt} từ)</option>`;
       opts += `<option value="ALL">📚 Tất cả 15 bài (${all.length} từ)</option>`;
       LESSONS.forEach(l => {
         const mCnt = l.vocab.filter(v => state.masteredVocab[`${l.id}::${v.hanzi}`]).length;
@@ -4994,33 +5829,51 @@ const HSK2_VOCAB_MNEMONICS = {
     }
 
     function buildFcQueue(forceAllInScope = false) {
-      const all = getAllVocabCards();
-      let pool = [];
-      if (fcState.scope === "DUE") {
-        pool = forceAllInScope ? all : all.filter(c => isCardDue(c.key));
-      } else if (fcState.scope === "ALL") {
-        pool = all;
-      } else {
-        const inLesson = all.filter(c => c.lessonId === fcState.scope);
-        const dueInLesson = inLesson.filter(c => isCardDue(c.key));
-        pool = (forceAllInScope || dueInLesson.length === 0) ? inLesson : dueInLesson;
+      let pool = getPoolForScope(fcState.scope);
+      const isSingleLesson = fcState.scope.startsWith("hsk2-");
+      if (isSingleLesson && !forceAllInScope) {
+        const dueInLesson = pool.filter(c => isCardDue(c.key));
+        if (dueInLesson.length > 0) pool = dueInLesson;
       }
-      fcState.queue = [...pool];
+      // Single lesson loads all words of that lesson (11-17 words) in 1 pass; larger pools slice by ROUND_SIZE (15)
+      const roundSlice = isSingleLesson ? [...pool] : pool.slice(0, ROUND_SIZE);
+      fcState.remainingPool = isSingleLesson ? [] : pool.slice(ROUND_SIZE);
+      fcState.queue = [...roundSlice];
       fcState.doneCount = 0;
-      fcState.totalInitial = pool.length;
+      fcState.totalInitial = roundSlice.length;
       fcState.reviewedInSession = 0;
       fcState.masteredInSession = 0;
+      fcState.knownCards = [];
+      fcState.missedCards = [];
       fcState.flipped = false;
     }
 
-    function openFlashcardView(scope = "DUE") {
+    function switchQzActivity(act) {
+      fcState.activity = act;
+      stopMatchTimer();
+      document.querySelectorAll("#qzActivityBar .qz-act-btn").forEach(btn => {
+        const active = btn.dataset.qzAct === act;
+        btn.className = active
+          ? "qz-act-btn manga-btn bg-[#142F45] text-[#FBF0D8] rounded-xl py-2.5 px-2 text-center"
+          : "qz-act-btn manga-btn bg-[#FFF8EB] text-[#142F45] rounded-xl py-2.5 px-2 text-center";
+      });
+      document.getElementById("qzCardsPane").classList.toggle("hidden", act !== "cards");
+      document.getElementById("qzLearnPane").classList.toggle("hidden", act !== "learn");
+      document.getElementById("qzMatchPane").classList.toggle("hidden", act !== "match");
+
+      if (act === "cards") renderCurrentFlashcard();
+      else if (act === "learn") startLearnRound();
+      else if (act === "match") startMatchGame();
+    }
+
+    function openFlashcardView(scope = "DUE", activity = "cards") {
       fcState.scope = scope;
       document.getElementById("dashboardView").classList.add("hidden");
       document.getElementById("lessonView").classList.add("hidden");
       document.getElementById("flashcardView").classList.remove("hidden");
       populateFcScopeSelect();
       buildFcQueue(false);
-      renderCurrentFlashcard();
+      switchQzActivity(activity);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -5038,7 +5891,6 @@ const HSK2_VOCAB_MNEMONICS = {
       const cardEl = document.getElementById("fcCard");
       const dragWrap = document.getElementById("fcDragWrap");
 
-      // Reset drag transform & stamps
       dragWrap.style.transform = "";
       document.getElementById("fcStampRight").style.opacity = "0";
       document.getElementById("fcStampLeft").style.opacity = "0";
@@ -5049,12 +5901,67 @@ const HSK2_VOCAB_MNEMONICS = {
         doneCard.classList.remove("hidden");
         document.getElementById("fcQueueProgress").textContent = `${fcState.doneCount}/${fcState.totalInitial} thẻ`;
         document.getElementById("fcProgressBar").style.width = "100%";
-        document.getElementById("fcDoneTitle").textContent = fcState.totalInitial === 0
-          ? "Tuyệt vời! Bạn không còn từ nào đến hạn hôm nay!"
-          : "Hoàn thành phiên ôn Flashcard SRS!";
-        document.getElementById("fcDoneDesc").textContent = fcState.totalInitial === 0
-          ? "Bạn có thể chọn ôn lại toàn bộ nhóm từ này hoặc chọn một bài cụ thể ở ô chọn phía trên."
-          : `Bạn đã ôn xong ${fcState.reviewedInSession} lượt thẻ (${fcState.masteredInSession} thẻ đánh dấu Đã thuộc). Các từ sẽ tự động hiện lại đúng chu kỳ lặp lại ngắt quãng 1 · 3 · 7 · 15 · 30 ngày!`;
+
+        const nextRoundBtn = document.getElementById("fcNextRoundBtn");
+        const retryBtn = document.getElementById("fcRetryMissedBtn");
+        const statsRow = document.getElementById("fcDoneStatsRow");
+        const missedWrap = document.getElementById("fcMissedListWrap");
+        const missedListEl = document.getElementById("fcMissedList");
+        const emojiEl = document.getElementById("fcDoneEmoji");
+
+        if (fcState.remainingPool.length > 0) {
+          nextRoundBtn.classList.remove("hidden");
+          nextRoundBtn.textContent = `Học tiếp vòng mới (còn ${fcState.remainingPool.length} từ) →`;
+        } else {
+          nextRoundBtn.classList.add("hidden");
+        }
+
+        if (fcState.totalInitial === 0) {
+          statsRow.classList.add("hidden");
+          missedWrap.classList.add("hidden");
+          retryBtn.classList.add("hidden");
+          emojiEl.textContent = "✨";
+          document.getElementById("fcDoneTitle").textContent = fcState.scope === "STARRED"
+            ? "Bạn chưa đánh dấu ⭐ từ khó nào!"
+            : "Tuyệt vời! Bạn không còn từ nào đến hạn hôm nay!";
+          document.getElementById("fcDoneDesc").textContent = fcState.scope === "STARRED"
+            ? "Hãy bấm biểu tượng ngôi sao ⭐ ở góc thẻ khi ôn tập để gom các từ hay quên vào đây."
+            : "Bạn có thể chuyển sang tab 🧠 Học sâu, ⏱️ Ghép thẻ hoặc chọn một bài cụ thể ở ô trên.";
+        } else {
+          const kCnt = fcState.knownCards.length;
+          const mCnt = fcState.missedCards.length;
+          statsRow.classList.remove("hidden");
+          document.getElementById("fcDoneKnownCount").textContent = kCnt;
+          document.getElementById("fcDoneMissedCount").textContent = mCnt;
+
+          if (mCnt > 0) {
+            emojiEl.textContent = "📋";
+            document.getElementById("fcDoneTitle").textContent = `Hoàn thành 1 lượt! Còn ${mCnt} từ chưa thuộc`;
+            document.getElementById("fcDoneDesc").textContent = `Bạn đã thuộc ${kCnt}/${fcState.totalInitial} từ. Xem lại các từ chưa thuộc bên dưới rồi bấm học lại để ghi nhớ 100% nhé!`;
+            missedWrap.classList.remove("hidden");
+            retryBtn.classList.remove("hidden");
+            retryBtn.textContent = `🔁 Học lại ${mCnt} từ chưa thuộc`;
+            missedListEl.innerHTML = fcState.missedCards.map(c => `
+              <div class="rounded-xl bg-white border-2 border-[#142F45] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-2 flex-wrap">
+                    <span class="zh text-lg font-black text-[#142F45]">${c.hanzi}</span>
+                    <span class="text-xs font-extrabold text-[#B12B29]">${c.pinyin}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#729AB8]/20 text-[#142F45]">${c.pos}</span>
+                  </div>
+                  <div class="text-xs font-bold text-[#6E140B] truncate mt-0.5">${c.vi}</div>
+                </div>
+                <button type="button" onclick="speakZh('${c.hanzi.replace(/'/g, "\'")}', 0.92)" class="w-8 h-8 rounded-lg bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white border-2 border-[#142F45] text-xs font-bold shrink-0 cursor-pointer" title="Nghe phát âm">🔊</button>
+              </div>
+            `).join("");
+          } else {
+            emojiEl.textContent = "🎉";
+            document.getElementById("fcDoneTitle").textContent = `Xuất sắc! Bạn đã thuộc 100% (${kCnt}/${fcState.totalInitial} từ)!`;
+            document.getElementById("fcDoneDesc").textContent = "Chuyển sang tab 🧠 Học sâu hoặc ⏱️ Ghép thẻ để kiểm tra phản xạ nhé!";
+            missedWrap.classList.add("hidden");
+            retryBtn.classList.add("hidden");
+          }
+        }
         updateDashSrsSummary();
         updateHeaderStats();
         return;
@@ -5065,19 +5972,20 @@ const HSK2_VOCAB_MNEMONICS = {
 
       const card = fcState.queue[0];
       const rec = getSrsRecord(card.key);
+      const isStarred = !!state.starredVocab[card.key];
       fcState.flipped = false;
       cardEl.classList.remove("is-flipped");
 
-      // Progress & Box badge
       const pct = fcState.totalInitial > 0 ? Math.round((fcState.doneCount / fcState.totalInitial) * 100) : 0;
-      document.getElementById("fcQueueProgress").textContent = `Còn ${fcState.queue.length} thẻ (${fcState.doneCount}/${fcState.totalInitial})`;
+      document.getElementById("fcQueueProgress").textContent = `Vòng này: ${fcState.doneCount}/${fcState.totalInitial} (còn ${fcState.queue.length})`;
       document.getElementById("fcProgressBar").style.width = `${pct}%`;
       const boxNames = ["Hộp 0 · Mới", "Hộp 1 · 1 ngày", "Hộp 2 · 3 ngày", "Hộp 3 · 7 ngày", "Hộp 4 · 15 ngày", "Hộp 5 · Thành thạo"];
       document.getElementById("fcBoxBadge").textContent = boxNames[Math.min(rec.level, 5)];
       const nextDays = SRS_INTERVALS[Math.min(rec.level, SRS_INTERVALS.length - 1)];
       document.getElementById("fcGoodIntervalLabel").textContent = `Hộp ${Math.min(rec.level + 1, 5)} · ${nextDays} ngày`;
 
-      // FRONT FACE (Mode-aware: Hanzi hides icon to avoid spoilers; Vi shows icon/formula; Audio plays TTS)
+      const starBtnHtml = `<button type="button" data-fc-star="${card.key}" class="px-2 py-0.5 rounded-lg border border-[#142F45] ${isStarred ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-white text-[#142F45]/60'} text-xs font-black cursor-pointer" title="Đánh dấu từ khó">${isStarred ? '⭐ Từ khó' : '☆ Đánh dấu'}</button>`;
+
       const front = document.getElementById("fcFront");
       let frontBody = "";
       if (fcState.mode === "hanzi") {
@@ -5107,15 +6015,17 @@ const HSK2_VOCAB_MNEMONICS = {
       }
 
       front.innerHTML = `
-        <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-[#729AB8]">
-          <span>BÀI ${String(card.lessonNum).padStart(2, "0")}</span>
+        <div class="w-full flex items-center justify-between gap-2 text-[11px] font-extrabold text-[#729AB8]">
+          <div class="flex items-center gap-1.5">
+            <span>BÀI ${String(card.lessonNum).padStart(2, "0")}</span>
+            ${starBtnHtml}
+          </div>
           <button type="button" data-fc-flip="1" class="px-2.5 py-1 rounded-lg bg-[#FBF0D8] hover:bg-[#142F45] hover:text-[#FBF0D8] text-[#142F45] border border-[#142F45] text-[11px] font-black cursor-pointer">↻ Lật thẻ</button>
         </div>
         ${frontBody}
         <div class="text-[11px] font-bold text-[#142F45]/55">Chạm vào thẻ để xem đáp án &amp; mẹo nhớ</div>
       `;
 
-      // BACK FACE (Compact horizontal header + Meaning + Example + 💡 Mnemonic Tip, fits strictly inside 385px/405px!)
       const back = document.getElementById("fcBack");
       back.innerHTML = `
         <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[#142F45]/20">
@@ -5156,9 +6066,8 @@ const HSK2_VOCAB_MNEMONICS = {
         </div>
       `;
 
-      // Auto-speak in Audio mode
-      if (fcState.mode === "audio") {
-        setTimeout(() => speakZh(card.hanzi, 0.9), 150);
+      if (fcState.mode === "audio" || fcState.autoPlay) {
+        setTimeout(() => speakZh(card.hanzi, 0.9), 140);
       }
     }
 
@@ -5171,18 +6080,19 @@ const HSK2_VOCAB_MNEMONICS = {
 
       if (rating === "forgot") {
         state.srs[card.key] = { level: 0, nextReview: now + 1 * DAY_MS, lapses: (rec.lapses || 0) + 1, lastReviewed: now };
-        // Re-insert 2–3 cards later in the same session so learner actively re-practices!
-        const insertAt = Math.min(2, fcState.queue.length);
-        fcState.queue.splice(insertAt, 0, card);
+        if (!fcState.missedCards.some(c => c.key === card.key)) fcState.missedCards.push(card);
+        fcState.doneCount++;
       } else if (rating === "hard") {
         const nextLevel = Math.max(1, rec.level);
         state.srs[card.key] = { level: nextLevel, nextReview: now + 2 * DAY_MS, lapses: rec.lapses || 0, lastReviewed: now };
+        if (!fcState.missedCards.some(c => c.key === card.key)) fcState.missedCards.push(card);
         fcState.doneCount++;
       } else if (rating === "good") {
         const nextLevel = Math.min(5, rec.level + 1);
         const days = SRS_INTERVALS[nextLevel - 1] || 30;
         state.srs[card.key] = { level: nextLevel, nextReview: now + days * DAY_MS, lapses: rec.lapses || 0, lastReviewed: now };
         state.masteredVocab[card.key] = true;
+        if (!fcState.knownCards.some(c => c.key === card.key)) fcState.knownCards.push(card);
         fcState.doneCount++;
         fcState.masteredInSession++;
       }
@@ -5192,7 +6102,6 @@ const HSK2_VOCAB_MNEMONICS = {
       renderCurrentFlashcard();
     }
 
-    // Card Flip & Swipe Physics (Mobile Touch + Mouse Safe — Zero Double-Flip!)
     function toggleFcFlip() {
       fcState.flipped = !fcState.flipped;
       const cardEl = document.getElementById("fcCard");
@@ -5265,7 +6174,6 @@ const HSK2_VOCAB_MNEMONICS = {
         }
       }
 
-      // Touch events (record timestamp to block synthetic mouse events on iOS/Android)
       dragWrap.addEventListener("touchstart", e => {
         if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
       }, { passive: true });
@@ -5281,7 +6189,6 @@ const HSK2_VOCAB_MNEMONICS = {
         onEnd();
       });
 
-      // Mouse events (ignore synthetic mouse events fired right after touch)
       dragWrap.addEventListener("mousedown", e => {
         if (Date.now() - lastTouchEndTime < 700) return;
         if (e.button === 0) onStart(e.clientX, e.clientY, e.target);
@@ -5295,8 +6202,19 @@ const HSK2_VOCAB_MNEMONICS = {
         if (dragging) onEnd();
       });
 
-      // Buttons inside card (Speak + Explicit Flip button)
       cardEl.addEventListener("click", e => {
+        const starBtn = e.target.closest("[data-fc-star]");
+        if (starBtn) {
+          e.stopPropagation();
+          const k = starBtn.dataset.fcStar;
+          state.starredVocab[k] = !state.starredVocab[k];
+          saveState();
+          populateFcScopeSelect();
+          updateDashSrsSummary();
+          renderCurrentFlashcard();
+          showToast(state.starredVocab[k] ? "Đã thêm vào ⭐ Từ khó!" : "Đã bỏ khỏi ⭐ Từ khó.", "info");
+          return;
+        }
         const flipBtn = e.target.closest("[data-fc-flip]");
         if (flipBtn) {
           e.stopPropagation();
@@ -5317,44 +6235,388 @@ const HSK2_VOCAB_MNEMONICS = {
       });
     })();
 
-    // Flashcard UI bindings
-    document.getElementById("headerFlashcardBtn").addEventListener("click", () => openFlashcardView("DUE"));
-    document.getElementById("dashStartDueSrsBtn").addEventListener("click", () => openFlashcardView("DUE"));
-    document.getElementById("dashChooseLessonSrsBtn").addEventListener("click", () => openFlashcardView("hsk2-01"));
-    document.getElementById("fcBackHomeBtn").addEventListener("click", goHome);
-    document.getElementById("fcDoneHomeBtn").addEventListener("click", goHome);
+    // ==================== QUIZLET LEARN ENGINE (2 STAGES + RETRY ON MISS) ====================
+    const learnState = {
+      queue: [],    // { card, stage: 1|2 }
+      totalCards: 0,
+      completedCards: 0,
+      mistakes: 0,
+      offset: 0
+    };
+
+    function startLearnRound(advanceOffset = false) {
+      let pool = getPoolForScope(fcState.scope);
+      if (pool.length === 0) pool = getAllVocabCards();
+      if (advanceOffset) learnState.offset = (learnState.offset + 8) % pool.length;
+      else learnState.offset = 0;
+
+      // Pick 8 words (wrap around if near end)
+      const round = [];
+      const count = Math.min(8, pool.length);
+      for (let i = 0; i < count; i++) {
+        round.push(pool[(learnState.offset + i) % pool.length]);
+      }
+
+      learnState.queue = round.map(card => ({ card, stage: 1 }));
+      learnState.totalCards = round.length;
+      learnState.completedCards = 0;
+      learnState.mistakes = 0;
+      renderLearnQuestion();
+    }
+
+    function renderLearnQuestion() {
+      const qBox = document.getElementById("learnQuestionBox");
+      const doneBox = document.getElementById("learnDoneBox");
+      const pct = learnState.totalCards > 0 ? Math.round((learnState.completedCards / learnState.totalCards) * 100) : 0;
+      document.getElementById("learnProgressText").textContent = `${learnState.completedCards}/${learnState.totalCards} từ hoàn thành`;
+      document.getElementById("learnProgressBar").style.width = `${pct}%`;
+
+      if (learnState.queue.length === 0) {
+        qBox.classList.add("hidden");
+        doneBox.classList.remove("hidden");
+        document.getElementById("learnDoneSummary").textContent =
+          `Bạn đã vượt qua cả Chặng 1 (Nhận diện) & Chặng 2 (Gõ chữ Hán) cho ${learnState.totalCards} từ (số lần cần sửa lại: ${learnState.mistakes}). Tất cả đã được đẩy lên +1 hộp SRS!`;
+        updateDashSrsSummary();
+        updateHeaderStats();
+        return;
+      }
+
+      qBox.classList.remove("hidden");
+      doneBox.classList.add("hidden");
+
+      const item = learnState.queue[0];
+      const card = item.card;
+      const badge = document.getElementById("learnStageBadge");
+
+      if (item.stage === 1) {
+        badge.textContent = "Chặng 1/2 · Nhận diện nhanh";
+        badge.className = "text-[11px] font-black uppercase px-2.5 py-0.5 rounded-md bg-[#729AB8] text-white";
+
+        // Build 3 random distractors from all HSK 2 vocab
+        const all = getAllVocabCards().filter(c => c.hanzi !== card.hanzi);
+        const distractors = [];
+        while (distractors.length < 3 && all.length > 0) {
+          const idx = Math.floor(Math.random() * all.length);
+          const pick = all.splice(idx, 1)[0];
+          if (!distractors.some(d => d.vi === pick.vi)) distractors.push(pick);
+        }
+        const opts = [card, ...distractors].sort(() => Math.random() - 0.5);
+
+        qBox.innerHTML = `
+          <div class="rounded-xl border-2 border-[#142F45] bg-white p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold text-[#729AB8]">Chọn nghĩa tiếng Việt đúng:</span>
+              <button type="button" id="learnSpeakBtn" class="px-3 py-1 rounded-lg bg-[#FBF0D8] hover:bg-[#B12B29] hover:text-white border border-[#142F45] text-xs font-extrabold cursor-pointer">🔊 Nghe</button>
+            </div>
+            <div class="text-center py-3">
+              <div class="zh text-4xl sm:text-5xl font-black text-[#142F45]">${card.hanzi}</div>
+              <div class="text-sm font-bold text-[#B12B29] mt-1">${card.pinyin}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+              ${opts.map((o, oi) => `
+                <button type="button" data-learn-opt="${o.hanzi}" class="opt-btn rounded-xl px-4 py-3 text-sm font-bold text-left">
+                  <span class="font-black mr-1.5">${String.fromCharCode(65 + oi)}.</span>${o.vi}
+                </button>
+              `).join("")}
+            </div>
+            <div id="learnFeedback" class="hidden mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+          </div>
+        `;
+
+        document.getElementById("learnSpeakBtn").addEventListener("click", () => speakZh(card.hanzi, 0.92));
+        qBox.querySelectorAll("[data-learn-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const ok = btn.dataset.learnOpt === card.hanzi;
+            qBox.querySelectorAll("[data-learn-opt]").forEach(b => {
+              b.disabled = true;
+              if (b.dataset.learnOpt === card.hanzi) b.classList.add("correct");
+              else if (b === btn && !ok) b.classList.add("wrong");
+            });
+            const fb = document.getElementById("learnFeedback");
+            fb.classList.remove("hidden");
+            if (ok) {
+              fb.className = "mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-[#E6F4EA] text-[#14532D]";
+              fb.textContent = `✓ Chuẩn xác! Từ này sẽ sang Chặng 2 (Gõ chữ Hán).`;
+              learnState.queue.shift();
+              learnState.queue.push({ card, stage: 2 }); // Push to stage 2 later in round!
+              setTimeout(renderLearnQuestion, 750);
+            } else {
+              learnState.mistakes++;
+              fb.className = "mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-[#FDECEA] text-[#6E140B] flex items-center justify-between gap-2 flex-wrap";
+              fb.innerHTML = `<span>✕ Chưa đúng! Đáp án là <strong>${card.vi}</strong>. (Sẽ hỏi lại sau 2 câu)</span>
+                <button type="button" id="learnContinueMissBtn" class="px-3 py-1 rounded-lg bg-[#B12B29] text-white font-extrabold cursor-pointer">Tiếp tục →</button>`;
+              learnState.queue.shift();
+              learnState.queue.splice(Math.min(2, learnState.queue.length), 0, { card, stage: 1 });
+              document.getElementById("learnContinueMissBtn").addEventListener("click", renderLearnQuestion);
+            }
+          });
+        });
+      } else {
+        // Stage 2: Active Chinese Typing from Vietnamese + Visual/Mnemonic hint
+        badge.textContent = "Chặng 2/2 · Gõ chữ Hán chủ động";
+        badge.className = "text-[11px] font-black uppercase px-2.5 py-0.5 rounded-md bg-[#B12B29] text-[#FBF0D8]";
+
+        qBox.innerHTML = `
+          <div class="rounded-xl border-2 border-[#142F45] bg-white p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-[#729AB8]">Nhớ lại &amp; gõ chữ Hán tương ứng:</span>
+              <button type="button" id="learnHintToggleBtn" class="text-xs font-bold text-[#729AB8] hover:text-[#B12B29] underline cursor-pointer">💡 Xem mẹo &amp; Pinyin</button>
+            </div>
+            <div class="flex flex-col items-center text-center py-3 gap-2">
+              ${renderVisualBadge(card, "sm")}
+              <div class="text-xl sm:text-2xl font-black text-[#6E140B]">${card.vi}</div>
+              <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#729AB8]/25 text-[#142F45]">${card.pos}</span>
+            </div>
+            <div id="learnHintBox" class="hidden rounded-xl bg-[#FBF0D8] border border-[#6E140B]/35 px-3 py-2 text-xs text-[#142F45] mb-3">
+              <strong>Pinyin:</strong> <span class="text-[#B12B29] font-extrabold">${card.pinyin}</span> · ${card.tip}
+            </div>
+            <form id="learnTypeForm" class="flex flex-col sm:flex-row gap-2 mt-2">
+              <input id="learnTypeInput" type="text" autocomplete="off" placeholder="Gõ chữ Hán tại đây..." class="zh flex-1 px-4 py-2.5 rounded-xl bg-[#FFF8EB] border-2 border-[#142F45] text-lg font-black text-[#142F45] focus:outline-none focus:ring-2 focus:ring-[#B12B29]" />
+              <button type="submit" class="manga-btn bg-[#B12B29] hover:bg-[#6E140B] text-[#FBF0D8] font-extrabold px-5 py-2.5 rounded-xl text-sm">Kiểm tra</button>
+            </form>
+            <div id="learnFeedback" class="hidden mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+          </div>
+        `;
+
+        const inp = document.getElementById("learnTypeInput");
+        setTimeout(() => inp && inp.focus(), 60);
+        document.getElementById("learnHintToggleBtn").addEventListener("click", () => {
+          document.getElementById("learnHintBox").classList.toggle("hidden");
+        });
+
+        document.getElementById("learnTypeForm").addEventListener("submit", e => {
+          e.preventDefault();
+          const val = normalizeZh(inp.value);
+          const ok = val.length > 0 && val === normalizeZh(card.hanzi);
+          inp.disabled = true;
+          const fb = document.getElementById("learnFeedback");
+          fb.classList.remove("hidden");
+          if (ok) {
+            speakZh(card.hanzi, 0.92);
+            fb.className = "mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-[#E6F4EA] text-[#14532D] zh";
+            fb.textContent = `✓ Tuyệt vời! ${card.hanzi} (${card.pinyin}) — Đã cộng +1 hộp SRS.`;
+            // Reward SRS +1 level
+            const rec = getSrsRecord(card.key);
+            const nextLevel = Math.min(5, rec.level + 1);
+            const days = SRS_INTERVALS[nextLevel - 1] || 30;
+            state.srs[card.key] = { level: nextLevel, nextReview: Date.now() + days * DAY_MS, lapses: rec.lapses || 0, lastReviewed: Date.now() };
+            state.masteredVocab[card.key] = true;
+            saveState();
+
+            learnState.queue.shift();
+            learnState.completedCards++;
+            setTimeout(renderLearnQuestion, 850);
+          } else {
+            learnState.mistakes++;
+            fb.className = "mt-3 rounded-xl px-3.5 py-2.5 text-xs font-bold bg-[#FDECEA] text-[#6E140B] flex items-center justify-between gap-2 flex-wrap zh";
+            fb.innerHTML = `<span>✕ Đáp án đúng: <strong class="text-base">${card.hanzi}</strong> (${card.pinyin}). Sẽ hỏi lại sau 2 câu!</span>
+              <button type="button" id="learnContinueMissBtn" class="px-3 py-1 rounded-lg bg-[#B12B29] text-white font-extrabold cursor-pointer">Tiếp tục →</button>`;
+            learnState.queue.shift();
+            learnState.queue.splice(Math.min(2, learnState.queue.length), 0, { card, stage: 2 });
+            document.getElementById("learnContinueMissBtn").addEventListener("click", renderLearnQuestion);
+          }
+        });
+      }
+    }
+
+    // ==================== QUIZLET MATCH ENGINE (12 TILES SPEED GAME) ====================
+    let matchTimerId = null;
+    const qzMatchState = {
+      startTime: 0,
+      selectedTile: null,
+      matchedPairs: 0,
+      totalPairs: 6
+    };
+
+    function stopMatchTimer() {
+      if (matchTimerId) {
+        clearInterval(matchTimerId);
+        matchTimerId = null;
+      }
+    }
+
+    function startMatchGame() {
+      stopMatchTimer();
+      let pool = getPoolForScope(fcState.scope);
+      if (pool.length < 6) pool = getAllVocabCards();
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+      qzMatchState.totalPairs = picked.length;
+      qzMatchState.matchedPairs = 0;
+      qzMatchState.selectedTile = null;
+
+      const best = state.matchBest[fcState.scope];
+      document.getElementById("matchBestDisplay").textContent = best ? `Kỷ lục: ${best.toFixed(1)}s` : "Kỷ lục: --";
+
+      const tiles = [];
+      picked.forEach((c, idx) => {
+        tiles.push({ id: `zh-${idx}`, pairId: idx, side: "zh", text: c.hanzi, speak: c.hanzi });
+        tiles.push({ id: `vi-${idx}`, pairId: idx, side: "vi", text: c.vi });
+      });
+      tiles.sort(() => Math.random() - 0.5);
+
+      const board = document.getElementById("matchGridBoard");
+      const doneBox = document.getElementById("matchDoneBox");
+      board.classList.remove("hidden");
+      doneBox.classList.add("hidden");
+
+      board.innerHTML = tiles.map(t => `
+        <button type="button" data-m-id="${t.id}" data-m-pair="${t.pairId}" data-m-side="${t.side}" data-m-speak="${t.speak || ''}"
+          class="manga-btn min-h-[78px] sm:min-h-[88px] rounded-xl bg-white hover:bg-[#FBF0D8] text-[#142F45] p-2.5 flex items-center justify-center text-center cursor-pointer transition">
+          <span class="${t.side === 'zh' ? 'zh text-xl sm:text-2xl font-black' : 'text-xs sm:text-sm font-extrabold text-[#6E140B] leading-snug'}">${t.text}</span>
+        </button>
+      `).join("");
+
+      qzMatchState.startTime = Date.now();
+      document.getElementById("matchTimerDisplay").textContent = "0.0s";
+      matchTimerId = setInterval(() => {
+        const sec = (Date.now() - qzMatchState.startTime) / 1000;
+        document.getElementById("matchTimerDisplay").textContent = `${sec.toFixed(1)}s`;
+      }, 100);
+
+      board.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.classList.contains("match-matched")) return;
+          if (btn.dataset.mSpeak) speakZh(btn.dataset.mSpeak, 0.95);
+
+          const prev = qzMatchState.selectedTile;
+          if (!prev) {
+            qzMatchState.selectedTile = btn;
+            btn.classList.add("!bg-[#142F45]", "!text-[#FBF0D8]");
+            btn.querySelector("span").classList.add("!text-[#FBF0D8]");
+            return;
+          }
+          if (prev === btn) {
+            qzMatchState.selectedTile = null;
+            btn.classList.remove("!bg-[#142F45]", "!text-[#FBF0D8]");
+            btn.querySelector("span").classList.remove("!text-[#FBF0D8]");
+            return;
+          }
+
+          const isMatch = prev.dataset.mPair === btn.dataset.mPair && prev.dataset.mSide !== btn.dataset.mSide;
+          prev.classList.remove("!bg-[#142F45]", "!text-[#FBF0D8]");
+          prev.querySelector("span").classList.remove("!text-[#FBF0D8]");
+          qzMatchState.selectedTile = null;
+
+          if (isMatch) {
+            prev.classList.add("match-matched");
+            btn.classList.add("match-matched");
+            qzMatchState.matchedPairs++;
+            if (qzMatchState.matchedPairs === qzMatchState.totalPairs) {
+              stopMatchTimer();
+              const finalSec = (Date.now() - qzMatchState.startTime) / 1000;
+              const prevBest = state.matchBest[fcState.scope];
+              const isRecord = !prevBest || finalSec < prevBest;
+              if (isRecord) {
+                state.matchBest[fcState.scope] = finalSec;
+                saveState();
+              }
+              setTimeout(() => {
+                board.classList.add("hidden");
+                doneBox.classList.remove("hidden");
+                document.getElementById("matchDoneTimeTitle").textContent = `Hoàn thành trong ${finalSec.toFixed(1)} giây!`;
+                document.getElementById("matchDoneSub").textContent = isRecord
+                  ? `🎉 Kỷ lục mới của bạn! (${finalSec.toFixed(1)}s)`
+                  : `Kỷ lục hiện tại của nhóm này là ${state.matchBest[fcState.scope].toFixed(1)}s — thử lại để phá kỷ lục nhé!`;
+                document.getElementById("matchBestDisplay").textContent = `Kỷ lục: ${state.matchBest[fcState.scope].toFixed(1)}s`;
+              }, 280);
+            }
+          } else {
+            prev.classList.add("match-shake");
+            btn.classList.add("match-shake");
+            setTimeout(() => {
+              prev.classList.remove("match-shake");
+              btn.classList.remove("match-shake");
+            }, 300);
+          }
+        });
+      });
+    }
+
+    // Quizlet Hub UI bindings
+    document.getElementById("headerFlashcardBtn").addEventListener("click", () => openFlashcardView("DUE", "cards"));
+    document.getElementById("dashStartDueSrsBtn").addEventListener("click", () => openFlashcardView("DUE", "cards"));
+    document.getElementById("dashChooseLessonSrsBtn").addEventListener("click", () => openFlashcardView("hsk2-01", "cards"));
+    document.getElementById("fcBackHomeBtn").addEventListener("click", () => { stopMatchTimer(); goHome(); });
+    document.getElementById("fcRetryMissedBtn").addEventListener("click", () => {
+      if (fcState.missedCards.length === 0) return;
+      const retryPool = [...fcState.missedCards];
+      fcState.queue = retryPool;
+      fcState.doneCount = 0;
+      fcState.totalInitial = retryPool.length;
+      fcState.reviewedInSession = 0;
+      fcState.masteredInSession = 0;
+      fcState.knownCards = [];
+      fcState.missedCards = [];
+      fcState.flipped = false;
+      renderCurrentFlashcard();
+    });
+
+    document.getElementById("fcNextRoundBtn").addEventListener("click", () => {
+      const nextSlice = fcState.remainingPool.slice(0, ROUND_SIZE);
+      fcState.remainingPool = fcState.remainingPool.slice(ROUND_SIZE);
+      fcState.queue = [...nextSlice];
+      fcState.doneCount = 0;
+      fcState.totalInitial = nextSlice.length;
+      fcState.reviewedInSession = 0;
+      fcState.masteredInSession = 0;
+      fcState.knownCards = [];
+      fcState.missedCards = [];
+      fcState.flipped = false;
+      renderCurrentFlashcard();
+    });
+    document.getElementById("fcGoLearnFromDoneBtn").addEventListener("click", () => switchQzActivity("learn"));
     document.getElementById("fcRestartAllBtn").addEventListener("click", () => {
       buildFcQueue(true);
       renderCurrentFlashcard();
     });
+    document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+      if (fcState.queue.length > 1) {
+        fcState.queue.sort(() => Math.random() - 0.5);
+        renderCurrentFlashcard();
+        showToast("Đã trộn ngẫu nhiên các thẻ trong vòng!", "info");
+      }
+    });
+    document.getElementById("fcAutoPlayBtn").addEventListener("click", () => {
+      fcState.autoPlay = !fcState.autoPlay;
+      const btn = document.getElementById("fcAutoPlayBtn");
+      btn.textContent = fcState.autoPlay ? "🔊 Tự đọc: Bật" : "🔊 Tự đọc: Tắt";
+      btn.className = fcState.autoPlay
+        ? "px-2.5 py-1 rounded-lg border-2 border-[#142F45] bg-[#142F45] text-[#FBF0D8] text-[11px] font-extrabold cursor-pointer"
+        : "px-2.5 py-1 rounded-lg border-2 border-[#142F45] bg-white text-[#142F45] text-[11px] font-extrabold cursor-pointer";
+    });
     document.getElementById("fcScopeSelect").addEventListener("change", e => {
       fcState.scope = e.target.value;
       buildFcQueue(false);
-      renderCurrentFlashcard();
+      switchQzActivity(fcState.activity);
+    });
+    document.querySelectorAll("#qzActivityBar .qz-act-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchQzActivity(btn.dataset.qzAct));
     });
     document.querySelectorAll("#fcModeBar .fc-mode-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         fcState.mode = btn.dataset.fcMode;
         document.querySelectorAll("#fcModeBar .fc-mode-btn").forEach(b => {
-          b.className = "fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer";
+          b.className = "fc-mode-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-white text-[#142F45] cursor-pointer";
         });
-        btn.className = "fc-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-[#142F45] text-[#FBF0D8] cursor-pointer";
+        btn.className = "fc-mode-btn px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-[#142F45] bg-[#142F45] text-[#FBF0D8] cursor-pointer";
         renderCurrentFlashcard();
       });
     });
     document.getElementById("fcBtnForgot").addEventListener("click", () => rateCurrentCard("forgot"));
     document.getElementById("fcBtnHard").addEventListener("click", () => rateCurrentCard("hard"));
     document.getElementById("fcBtnGood").addEventListener("click", () => rateCurrentCard("good"));
+    document.getElementById("learnResetBtn").addEventListener("click", () => startLearnRound(true));
+    document.getElementById("learnNextRoundBtn").addEventListener("click", () => startLearnRound(true));
+    document.getElementById("learnToMatchBtn").addEventListener("click", () => switchQzActivity("match"));
+    document.getElementById("matchPlayAgainBtn").addEventListener("click", startMatchGame);
 
-    // Keyboard shortcuts when Flashcard View is open
     window.addEventListener("keydown", e => {
       const fcView = document.getElementById("flashcardView");
-      if (!fcView || fcView.classList.contains("hidden") || fcState.queue.length === 0) return;
+      if (!fcView || fcView.classList.contains("hidden") || fcState.activity !== "cards" || fcState.queue.length === 0) return;
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
       if (e.code === "Space") {
         e.preventDefault();
-        fcState.flipped = !fcState.flipped;
-        document.getElementById("fcCard").classList.toggle("is-flipped", fcState.flipped);
+        toggleFcFlip();
       } else if (e.key === "1" || e.key === "ArrowLeft") {
         e.preventDefault();
         rateCurrentCard("forgot");
@@ -5367,8 +6629,818 @@ const HSK2_VOCAB_MNEMONICS = {
       }
     });
 
+    const voiceModeBtnEl = document.getElementById("voiceModeBtn");
+    if (voiceModeBtnEl) {
+      voiceModeBtnEl.addEventListener("click", () => {
+        state.voiceMode = state.voiceMode === "online" ? "device" : "online";
+        saveState();
+        updateVoiceModeUI();
+        showToast(
+          state.voiceMode === "online"
+            ? "Đã chuyển sang Giọng tự nhiên (Online)."
+            : "Đã chuyển sang Giọng thiết bị (Offline).",
+          "info"
+        );
+      });
+    }
+
+
+    // =========================================================================
+    // V10 UPGRADES: Dark Mode, Font Scale, Streak, Global Search,
+    // Mi-zi-ge Writing Pad, Speaking Mic Grader, Wrong Log, Mock Exam, Backup Sync
+    // =========================================================================
+
+    function getLocalDateKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function recordStudyActivity() {
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      if (!state.streak || typeof state.streak !== "object") {
+        state.streak = { count: 0, lastDate: "", todayCount: 0, todayDate: "" };
+      }
+      if (state.streak.todayDate !== today) {
+        state.streak.todayDate = today;
+        state.streak.todayCount = 0;
+      }
+      state.streak.todayCount += 1;
+      if (state.streak.lastDate !== today) {
+        if (state.streak.lastDate === yesterday) state.streak.count = (state.streak.count || 0) + 1;
+        else state.streak.count = 1;
+        state.streak.lastDate = today;
+      }
+      saveState();
+      updateStreakUI();
+    }
+
+    function updateStreakUI() {
+      const today = getLocalDateKey(0);
+      const yesterday = getLocalDateKey(-1);
+      const st = state.streak || { count: 0, lastDate: "", todayCount: 0, todayDate: "" };
+      const alive = (st.lastDate === today || st.lastDate === yesterday) ? (st.count || 0) : 0;
+      const doneToday = st.todayDate === today ? (st.todayCount || 0) : 0;
+      const el = document.getElementById("dashStreakCount");
+      const badge = document.getElementById("dashGoalBadge");
+      if (el) el.textContent = `${alive} ngày`;
+      if (badge) {
+        badge.textContent = doneToday >= 1 ? `Hôm nay: ${doneToday} ✓` : "Hôm nay: 0/1";
+        badge.className = doneToday >= 1
+          ? "text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800"
+          : "text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-[#729AB8]/25 text-[#142F45]";
+      }
+    }
+
+    function applyThemeAndScale() {
+      document.documentElement.classList.toggle("dark-mode", !!state.darkMode);
+      const icon = document.getElementById("darkModeIcon");
+      if (icon) icon.textContent = state.darkMode ? "☀️" : "🌙";
+      document.documentElement.setAttribute("data-zh-scale", state.zhScale || "normal");
+      const scLbl = document.getElementById("zhScaleLabel");
+      if (scLbl) scLbl.textContent = state.zhScale === "xlarge" ? "A++" : state.zhScale === "large" ? "A+" : "A";
+    }
+
+    function updateWrongLogBadge() {
+      const cnt = Object.keys(state.wrongLog || {}).length;
+      const b1 = document.getElementById("wrongLogBadge");
+      const b2 = document.getElementById("wrongModalCount");
+      if (b1) b1.textContent = `${cnt} câu`;
+      if (b2) b2.textContent = String(cnt);
+    }
+
+    // --- Global Search across Vocab & Grammar ---
+    function renderGlobalSearch(query) {
+      const panel = document.getElementById("globalSearchPanel");
+      const box = document.getElementById("globalSearchResults");
+      const cntEl = document.getElementById("globalSearchCount");
+      if (!panel || !box || !cntEl) return;
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const hits = [];
+      LESSONS.forEach(l => {
+        l.vocab.forEach(v => {
+          if (v.hanzi.includes(q) || (v.pinyin || "").toLowerCase().includes(q) || (v.vi || "").toLowerCase().includes(q)) {
+            hits.push({ type: "Từ vựng", lessonId: l.id, num: l.num, title: `${v.hanzi} (${v.pinyin})`, sub: v.vi, skill: "vocab" });
+          }
+        });
+        l.grammar.forEach(g => {
+          if ((g.title || "").toLowerCase().includes(q) || (g.formula || "").toLowerCase().includes(q) || (g.desc || "").toLowerCase().includes(q)) {
+            hits.push({ type: "Ngữ pháp", lessonId: l.id, num: l.num, title: g.title, sub: g.formula || g.desc, skill: "grammar" });
+          }
+        });
+      });
+      if (!hits.length) {
+        panel.classList.add("hidden");
+        return;
+      }
+      cntEl.textContent = String(hits.length);
+      box.innerHTML = hits.slice(0, 24).map(h => `
+        <button type="button" data-gs-lesson="${h.lessonId}" data-gs-skill="${h.skill}" class="text-left rounded-xl border-2 border-[#142F45]/25 bg-white hover:bg-[#FFF8EB] p-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-1 text-[10px] font-black">
+            <span class="px-1.5 py-0.5 rounded ${h.type === "Từ vựng" ? "bg-[#FBF0D8] text-[#6E140B]" : "bg-[#142F45] text-[#FBF0D8]"}">${h.type}</span>
+            <span class="text-[#729AB8]">Bài ${String(h.num).padStart(2, "0")}</span>
+          </div>
+          <div class="zh font-black text-sm text-[#142F45] mt-1 truncate">${h.title}</div>
+          <div class="text-xs text-[#142F45]/75 truncate">${h.sub}</div>
+        </button>
+      `).join("");
+      panel.classList.remove("hidden");
+    }
+
+    // --- Mi-zi-ge Writing Canvas ---
+    let writeState = { word: "", charIdx: 0, showGuide: true, strokes: [], currentStroke: null, drawing: false };
+
+    function drawWriteCanvas() {
+      const canvas = document.getElementById("writeCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Background grid (米字格)
+      ctx.save();
+      ctx.strokeStyle = "rgba(177, 43, 41, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, 0); ctx.lineTo(w, h);
+      ctx.moveTo(w, 0); ctx.lineTo(0, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(177, 43, 41, 0.6)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.restore();
+
+      // Ghost character guide
+      const chars = Array.from(writeState.word).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      const ch = chars[writeState.charIdx] || chars[0] || "";
+      if (writeState.showGuide && ch) {
+        ctx.save();
+        ctx.fillStyle = "rgba(20, 47, 69, 0.16)";
+        ctx.font = "bold 190px 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ch, w / 2, h / 2 + 8);
+        ctx.restore();
+      }
+
+      // User strokes
+      ctx.save();
+      ctx.strokeStyle = "#142F45";
+      ctx.lineWidth = 11;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const all = writeState.currentStroke ? [...writeState.strokes, writeState.currentStroke] : writeState.strokes;
+      all.forEach(stroke => {
+        if (!stroke.length) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+        if (stroke.length === 1) ctx.lineTo(stroke[0].x + 0.1, stroke[0].y + 0.1);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function openWriteModal(word, py, vi) {
+      writeState.word = word;
+      writeState.charIdx = 0;
+      writeState.strokes = [];
+      writeState.currentStroke = null;
+      document.getElementById("writeWordTitle").textContent = word;
+      document.getElementById("writeWordPy").textContent = py || "";
+      document.getElementById("writeWordVi").textContent = vi || "";
+      const chars = Array.from(word).filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      const tabsEl = document.getElementById("writeCharTabs");
+      tabsEl.innerHTML = chars.map((c, idx) => `
+        <button type="button" data-wc-idx="${idx}" class="zh px-3 py-1 rounded-lg border-2 border-[#142F45] font-black text-base cursor-pointer ${idx === 0 ? "bg-[#142F45] text-[#FBF0D8]" : "bg-white text-[#142F45]"}">${c}</button>
+      `).join("");
+      document.getElementById("writeModal").classList.remove("hidden");
+      drawWriteCanvas();
+      recordStudyActivity();
+    }
+
+    // --- Speaking Practice (Web SpeechRecognition zh-CN) ---
+    let speakPractice = { target: "", py: "", vi: "", recognition: null, active: false };
+
+    function zhSimilarity(target, spoken) {
+      const a = normalizeZh(target);
+      const b = normalizeZh(spoken);
+      if (!a || !b) return 0;
+      if (a === b) return 100;
+      let hit = 0;
+      const bArr = Array.from(b);
+      Array.from(a).forEach(ch => {
+        const idx = bArr.indexOf(ch);
+        if (idx >= 0) { hit++; bArr.splice(idx, 1); }
+      });
+      return Math.round((hit / Math.max(a.length, b.length)) * 100);
+    }
+
+    function openSpeakModal(word, py, vi) {
+      speakPractice.target = word;
+      speakPractice.py = py || "";
+      speakPractice.vi = vi || "";
+      document.getElementById("speakTargetZh").textContent = word;
+      document.getElementById("speakTargetPy").textContent = speakPractice.py;
+      document.getElementById("speakTargetVi").textContent = speakPractice.vi;
+      document.getElementById("speakStatusBox").innerHTML = 'Bấm <strong>🎤 Bấm để nói</strong> rồi đọc rõ tiếng Trung vào micro.';
+      document.getElementById("speakModal").classList.remove("hidden");
+    }
+
+    function startSpeakingRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const box = document.getElementById("speakStatusBox");
+      const btn = document.getElementById("speakRecordBtn");
+      if (!SR) {
+        box.innerHTML = '<span class="text-[#B12B29] font-bold">Trình duyệt này chưa hỗ trợ nhận diện giọng nói.</span> Bạn hãy mở bằng Chrome, Edge hoặc Safari mới nhất để luyện nói nhé!';
+        return;
+      }
+      if (speakPractice.active && speakPractice.recognition) {
+        try { speakPractice.recognition.stop(); } catch (e) {}
+        return;
+      }
+      stopSpeakZh();
+      const rec = new SR();
+      rec.lang = "zh-CN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      speakPractice.recognition = rec;
+      speakPractice.active = true;
+      btn.classList.add("mic-pulse");
+      btn.textContent = "⏹ Đang nghe...";
+      box.innerHTML = '<span class="font-bold text-[#B12B29]">Đang lắng nghe... Hãy đọc từ: </span><span class="zh font-black">' + speakPractice.target + '</span>';
+
+      rec.onresult = (event) => {
+        const alts = Array.from(event.results[0]).map(r => r.transcript);
+        let bestText = alts[0] || "";
+        let bestScore = 0;
+        alts.forEach(t => {
+          const sc = zhSimilarity(speakPractice.target, t);
+          if (sc > bestScore) { bestScore = sc; bestText = t; }
+        });
+        recordStudyActivity();
+        const badge = bestScore >= 85
+          ? '<span class="text-emerald-700 font-black">Rất chuẩn! 🎉</span>'
+          : bestScore >= 50
+            ? '<span class="text-amber-700 font-black">Khá gần, thử lại rõ hơn chút nhé!</span>'
+            : '<span class="text-[#B12B29] font-black">Chưa khớp, nghe mẫu rồi đọc lại nhé!</span>';
+        box.innerHTML = `
+          <div>${badge} <span class="font-black">(${bestScore}%)</span></div>
+          <div class="text-xs mt-1">Máy nghe được: <strong class="zh text-base">${bestText}</strong></div>
+        `;
+      };
+      rec.onerror = (ev) => {
+        box.innerHTML = `<span class="text-[#B12B29] font-bold">Không thu được âm (${ev.error}).</span> Kiểm tra quyền Micro trên trình duyệt rồi thử lại.`;
+      };
+      rec.onend = () => {
+        speakPractice.active = false;
+        btn.classList.remove("mic-pulse");
+        btn.textContent = "🎤 Bấm để nói";
+      };
+      try { rec.start(); } catch (e) {
+        speakPractice.active = false;
+        btn.classList.remove("mic-pulse");
+        btn.textContent = "🎤 Bấm để nói";
+      }
+    }
+
+    // --- Wrong Log Modal ---
+    function renderWrongLogModal() {
+      updateWrongLogBadge();
+      const list = document.getElementById("wrongLogList");
+      const entries = Object.entries(state.wrongLog || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+      if (!entries.length) {
+        list.innerHTML = '<div class="text-center py-8 text-sm font-bold text-[#729AB8]">🎉 Hiện không có câu sai nào! Cứ tiếp tục luyện tập nhé.</div>';
+        return;
+      }
+      list.innerHTML = entries.map(([key, item]) => {
+        const lObj = LESSONS.find(l => l.id === item.lessonId);
+        const lLabel = lObj ? `Bài ${String(lObj.num).padStart(2, "0")}` : item.lessonId;
+        const ansText = (item.opts && item.opts[item.ans]) ? `${String.fromCharCode(65 + item.ans)}. ${item.opts[item.ans]}` : String(item.ans);
+        return `
+          <div class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5 text-[10px] font-black">
+                <span class="px-2 py-0.5 rounded bg-[#142F45] text-[#FBF0D8]">${lLabel}</span>
+                <span class="px-2 py-0.5 rounded bg-[#FBF0D8] text-[#6E140B]">${item.skill || "Bài tập"}</span>
+              </div>
+              <button type="button" data-del-wrong="${key}" class="text-[11px] font-bold text-emerald-700 underline cursor-pointer">✓ Đã nắm (xóa)</button>
+            </div>
+            ${item.audio ? `<div class="mb-1.5"><button type="button" data-speak="${item.audio.replace(/"/g, '&quot;')}" class="manga-btn bg-[#B12B29] text-[#FBF0D8] text-[11px] font-bold px-2.5 py-1 rounded-lg">▶ Nghe lại</button></div>` : ""}
+            <div class="zh text-sm font-bold text-[#142F45]">${item.q}</div>
+            <div class="mt-2 rounded-lg bg-[#E6F4EA] text-[#14532D] px-2.5 py-1.5 text-xs font-bold zh">Đáp án đúng: ${ansText}</div>
+            ${item.exp ? `<div class="text-[11px] text-[#142F45]/75 mt-1">${item.exp}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- Mock Exam HSK 2 (3.0 Official Structure + Manual Lesson Picker) ---
+    let mockState = { items: [], answers: {}, timerId: null, remainingSec: 3300, submitted: false, selectedLessons: new Set() };
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function stopMockTimer() {
+      if (mockState.timerId) { clearInterval(mockState.timerId); mockState.timerId = null; }
+    }
+
+    function renderMockSetup() {
+      stopMockTimer();
+      stopSpeakZh();
+      if (!mockState.selectedLessons.size) {
+        LESSONS.forEach(l => mockState.selectedLessons.add(l.id));
+      }
+      const box = document.getElementById("mockLessonCheckboxes");
+      box.innerHTML = LESSONS.map(l => {
+        const checked = mockState.selectedLessons.has(l.id);
+        return `
+          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 ${checked ? "border-[#B12B29] bg-[#FFF8EB]" : "border-[#142F45]/20 bg-white"} text-xs font-bold cursor-pointer">
+            <input type="checkbox" data-mock-lesson="${l.id}" ${checked ? "checked" : ""} class="w-3.5 h-3.5 accent-[#B12B29]" />
+            <span>Bài ${String(l.num).padStart(2, "0")}</span>
+          </label>`;
+      }).join("");
+      document.getElementById("mockSelectedCount").textContent = String(mockState.selectedLessons.size);
+
+      document.getElementById("mockSetupView").classList.remove("hidden");
+      document.getElementById("mockExamBody").classList.add("hidden");
+      document.getElementById("mockExamResultBanner").classList.add("hidden");
+      document.getElementById("mockTimerBadge").classList.add("hidden");
+      document.getElementById("mockStartBtn").classList.remove("hidden");
+      document.getElementById("mockSubmitBtn").classList.add("hidden");
+      document.getElementById("mockBackSetupBtn").classList.add("hidden");
+      document.getElementById("mockNewExamBtn").classList.add("hidden");
+
+      box.querySelectorAll("[data-mock-lesson]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) mockState.selectedLessons.add(cb.dataset.mockLesson);
+          else mockState.selectedLessons.delete(cb.dataset.mockLesson);
+          renderMockSetup();
+        });
+      });
+    }
+
+    function buildMockExam() {
+      stopMockTimer();
+      const chosenLessons = LESSONS.filter(l => mockState.selectedLessons.has(l.id));
+      if (!chosenLessons.length) {
+        showToast("Hãy chọn ít nhất 1 bài học để tạo đề kiểm tra!", "error");
+        return;
+      }
+      const mode = document.querySelector('input[name="mockMode"]:checked')?.value || "full60";
+      const hidePinyin = !!document.getElementById("mockHidePinyinChk")?.checked;
+      const cfg = mode === "quick20"
+        ? { listen: 8, read: 8, rad: 2, type: 2, mins: 18 }
+        : { listen: 25, read: 25, rad: 5, type: 5, mins: 55 };
+
+      const pools = { listen: [], read: [], rad: [], type: [] };
+      chosenLessons.forEach(l => {
+        (l.listeningQuiz || []).forEach(q => pools.listen.push({ kind: "mcq", section: "听力", ...q, lessonId: l.id, skillLabel: "听力 · Nghe" }));
+        (l.readingQuiz || []).forEach(q => pools.read.push({ kind: "mcq", section: "阅读", ...q, lessonId: l.id, skillLabel: "阅读 · Đọc hiểu" }));
+        (l.vocabQuiz || []).forEach(q => pools.read.push({ kind: "mcq", section: "阅读", ...q, lessonId: l.id, skillLabel: "阅读 · Từ vựng" }));
+        (l.grammarQuiz || []).forEach(q => pools.read.push({ kind: "mcq", section: "阅读", ...q, lessonId: l.id, skillLabel: "阅读 · Ngữ pháp" }));
+        (l.writingQuiz || []).forEach(w => {
+          if (w.type === "radical") {
+            pools.rad.push({ kind: "mcq", section: "书写", q: w.q || w.prompt, opts: w.opts, ans: w.ans, exp: w.exp || "", lessonId: l.id, skillLabel: "书写 · Chọn bộ thủ" });
+          } else if (w.type === "dictation" || w.type === "reorder_type") {
+            pools.type.push({ kind: "type", section: "书写", q: w.prompt || w.q, audio: w.audio || "", ansArr: Array.isArray(w.ans) ? w.ans : [String(w.ans || "")], exp: w.exp || "", lessonId: l.id, skillLabel: "书写 · Tự gõ chữ Hán" });
+          }
+        });
+        // Add no-Pinyin active typing items from vocab so small lesson selections stay full!
+        (l.vocab || []).forEach(v => {
+          pools.type.push({ kind: "type", section: "书写", q: `Tự gõ chữ Hán cho nghĩa: "${v.vi}"${v.pos ? " (" + v.pos + ")" : ""}`, audio: "", ansArr: [v.hanzi], exp: `${v.hanzi} (${v.pinyin})`, lessonId: l.id, skillLabel: "书写 · Việt → Hán tự" });
+        });
+      });
+
+      const pick = (arr, n) => {
+        const shuffled = [...arr].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, Math.min(n, shuffled.length));
+      };
+
+      const listenItems = pick(pools.listen, cfg.listen);
+      const readItems = pick(pools.read, cfg.read);
+      const writeItems = [...pick(pools.rad, cfg.rad), ...pick(pools.type, cfg.type)];
+      mockState.items = [...listenItems, ...readItems, ...writeItems];
+      mockState.answers = {};
+      mockState.submitted = false;
+      mockState.remainingSec = cfg.mins * 60;
+
+      document.getElementById("mockSetupView").classList.add("hidden");
+      document.getElementById("mockExamBody").classList.remove("hidden");
+      document.getElementById("mockExamResultBanner").classList.add("hidden");
+      document.getElementById("mockTimerBadge").classList.remove("hidden");
+      document.getElementById("mockTimerBadge").textContent = `⏱ ${formatMMSS(mockState.remainingSec)}`;
+      document.getElementById("mockStartBtn").classList.add("hidden");
+      document.getElementById("mockSubmitBtn").classList.remove("hidden");
+      document.getElementById("mockBackSetupBtn").classList.remove("hidden");
+      document.getElementById("mockNewExamBtn").classList.remove("hidden");
+
+      const stripPy = (s) => hidePinyin ? String(s || "").replace(/\([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*\)/gi, "") : String(s || "");
+
+      const sections = [
+        { key: "听力", title: `一、听力 (Phần Nghe hiểu · ${listenItems.length} câu — mỗi câu nghe 2 lần)` },
+        { key: "阅读", title: `二、阅读 (Phần Đọc hiểu / Từ vựng / Ngữ pháp · ${readItems.length} câu)` },
+        { key: "书写", title: `三、书写 (Phần Viết · Bộ thủ &amp; Tự gõ chữ Hán · ${writeItems.length} câu)` }
+      ];
+
+      let globalIdx = 0;
+      const body = document.getElementById("mockExamBody");
+      body.innerHTML = sections.map(sec => {
+        const list = mockState.items.filter(x => x.section === sec.key);
+        if (!list.length) return "";
+        return `
+          <div class="rounded-xl bg-[#142F45] text-[#FBF0D8] px-3.5 py-2 text-xs sm:text-sm font-black">${sec.title}</div>
+          ${list.map(item => {
+            const idx = globalIdx++;
+            if (item.kind === "type") {
+              return `
+                <div class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5" data-mock-card="${idx}">
+                  <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                    <span class="text-[11px] font-black px-2 py-0.5 rounded bg-[#FBF0D8] text-[#6E140B]">Câu ${idx + 1} · ${item.skillLabel}</span>
+                    ${item.audio ? `<button type="button" data-speak="${item.audio.replace(/"/g, '&quot;')}" data-rate="0.92" class="manga-btn bg-[#B12B29] text-[#FBF0D8] text-xs font-bold px-2.5 py-1 rounded-lg">▶ Nghe</button>` : ""}
+                  </div>
+                  <p class="zh text-sm font-bold text-[#142F45] mb-2">${stripPy(item.q)}</p>
+                  <input type="text" data-mock-tinput="${idx}" placeholder="Nhập chữ Hán tại đây..." class="w-full rounded-xl border-2 border-[#142F45]/40 px-3 py-2 text-sm zh focus:outline-none focus:ring-2 focus:ring-[#B12B29]" />
+                  <div id="mockFb-${idx}" class="hidden mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh"></div>
+                </div>`;
+            }
+            return `
+              <div class="rounded-xl border-2 border-[#142F45]/25 bg-white p-3.5" data-mock-card="${idx}">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <span class="text-[11px] font-black px-2 py-0.5 rounded bg-[#142F45] text-[#FBF0D8]">Câu ${idx + 1} · ${item.skillLabel}</span>
+                  ${item.audio ? `<div class="flex items-center gap-1.5"><button type="button" data-speak="${item.audio.replace(/"/g, '&quot;')}" data-rate="0.92" class="manga-btn bg-[#B12B29] text-[#FBF0D8] text-xs font-bold px-2.5 py-1 rounded-lg">▶ Nghe</button><button type="button" data-speak="${item.audio.replace(/"/g, '&quot;')}" data-rate="0.72" class="manga-btn bg-[#729AB8] text-white text-xs font-bold px-2 py-1 rounded-lg">🐢</button></div>` : ""}
+                </div>
+                <p class="zh text-sm font-bold text-[#142F45] mb-2">${stripPy(item.q)}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${(item.opts || []).map((opt, oi) => `
+                    <button type="button" data-mock-q="${idx}" data-mock-o="${oi}" class="opt-btn rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold zh text-left">
+                      <span class="font-black mr-1">${String.fromCharCode(65 + oi)}.</span>${opt}
+                    </button>
+                  `).join("")}
+                </div>
+                <div id="mockFb-${idx}" class="hidden mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh"></div>
+              </div>`;
+          }).join("")}
+        `;
+      }).join("");
+
+      mockState.timerId = setInterval(() => {
+        if (mockState.submitted) { stopMockTimer(); return; }
+        mockState.remainingSec--;
+        document.getElementById("mockTimerBadge").textContent = `⏱ ${formatMMSS(mockState.remainingSec)}`;
+        if (mockState.remainingSec <= 0) submitMockExam();
+      }, 1000);
+    }
+
+    function submitMockExam() {
+      if (mockState.submitted) return;
+      mockState.submitted = true;
+      stopMockTimer();
+      let totalOk = 0;
+      const secScore = { "听力": { ok: 0, total: 0 }, "阅读": { ok: 0, total: 0 }, "书写": { ok: 0, total: 0 } };
+
+      mockState.items.forEach((item, idx) => {
+        secScore[item.section].total++;
+        let ok = false;
+        if (item.kind === "type") {
+          const inp = document.querySelector(`[data-mock-tinput="${idx}"]`);
+          const val = normalizeZh(inp ? inp.value : "");
+          ok = val.length > 0 && item.ansArr.some(a => normalizeZh(a) === val);
+          const fb = document.getElementById(`mockFb-${idx}`);
+          if (fb) {
+            fb.classList.remove("hidden");
+            fb.className = `mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh ${ok ? "bg-[#E6F4EA] text-[#14532D]" : "bg-[#FDECEA] text-[#6E140B]"}`;
+            fb.textContent = ok ? `✓ Chính xác! ${item.exp}` : `✕ Đáp án đúng: ${item.ansArr[0]} (${item.exp})`;
+          }
+        } else {
+          const chosen = mockState.answers[idx];
+          ok = chosen === item.ans;
+          document.querySelectorAll(`[data-mock-q="${idx}"]`).forEach(b => {
+            const oi = Number(b.dataset.mockO);
+            b.classList.remove("selected", "correct", "wrong");
+            if (oi === item.ans) b.classList.add("correct");
+            else if (oi === chosen && !ok) b.classList.add("wrong");
+          });
+          const fb = document.getElementById(`mockFb-${idx}`);
+          if (fb) {
+            fb.classList.remove("hidden");
+            fb.className = `mt-2 text-xs font-bold rounded-lg px-2.5 py-1.5 zh ${ok ? "bg-[#E6F4EA] text-[#14532D]" : "bg-[#FDECEA] text-[#6E140B]"}`;
+            fb.textContent = ok ? "✓ Chính xác!" : `✕ Đáp án đúng: ${String.fromCharCode(65 + item.ans)}. ${item.exp || item.vi || ""}`;
+          }
+        }
+
+        if (ok) { totalOk++; secScore[item.section].ok++; }
+        else if (item.kind !== "type") {
+          state.wrongLog[`mock::${item.lessonId}::${String(item.q).slice(0, 18)}`] = {
+            lessonId: item.lessonId,
+            skill: `Thi thử · ${item.skillLabel}`,
+            q: item.q,
+            audio: item.audio || "",
+            opts: item.opts || [],
+            ans: item.ans,
+            exp: item.exp || item.vi || "",
+            ts: Date.now()
+          };
+        }
+      });
+
+      const scale100 = (s) => s.total > 0 ? Math.round((s.ok / s.total) * 100) : 0;
+      const pL = scale100(secScore["听力"]);
+      const pR = scale100(secScore["阅读"]);
+      const pW = scale100(secScore["书写"]);
+      const total300 = pL + pR + pW;
+      const passed = total300 >= 180;
+
+      const banner = document.getElementById("mockExamResultBanner");
+      banner.classList.remove("hidden");
+      banner.className = `mt-3 rounded-xl border-2 border-[#142F45] ${passed ? "bg-[#E6F4EA]" : "bg-[#FDECEA]"} p-4 text-sm font-bold text-[#142F45]`;
+      banner.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span>🎯 Tổng điểm quy đổi HSK 2 (3.0): <span class="text-[#B12B29] text-xl font-black">${total300}/300</span> (${totalOk}/${mockState.items.length} câu đúng)</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-black ${passed ? "bg-emerald-700 text-white" : "bg-[#B12B29] text-white"}">${passed ? "ĐẠT (≥180)" : "CHƯA ĐẠT (<180)"}</span>
+        </div>
+        <div class="text-xs mt-1.5">听力 Nghe: <strong>${pL}/100</strong> (${secScore["听力"].ok}/${secScore["听力"].total}) · 阅读 Đọc: <strong>${pR}/100</strong> (${secScore["阅读"].ok}/${secScore["阅读"].total}) · 书写 Viết: <strong>${pW}/100</strong> (${secScore["书写"].ok}/${secScore["书写"].total})</div>
+      `;
+      document.getElementById("mockSubmitBtn").classList.add("hidden");
+      recordStudyActivity();
+      updateWrongLogBadge();
+      if (typeof syncScoreToSheets === "function") {
+        syncScoreToSheets(`mock-${mockState.selectedLessons.size}bai`, "thi_thu_hsk30", total300, 300);
+      }
+    }
+
+    // --- Backup Code Export / Import (works with OLD Code.gs!) ---
+    function exportBackupCode() {
+      const payload = {
+        v: 10,
+        masteredVocab: state.masteredVocab,
+        srs: state.srs,
+        starredVocab: state.starredVocab,
+        matchBest: state.matchBest,
+        skillScores: state.skillScores,
+        streak: state.streak,
+        wrongLog: state.wrongLog,
+        voiceMode: state.voiceMode
+      };
+      const json = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return "HSK2BK:" + b64;
+    }
+
+    function importBackupCode(raw) {
+      const txt = String(raw || "").trim();
+      if (!txt.startsWith("HSK2BK:")) throw new Error("Mã sao lưu không đúng định dạng (phải bắt đầu bằng HSK2BK:).");
+      const json = decodeURIComponent(escape(atob(txt.slice(7))));
+      const data = JSON.parse(json);
+      if (data.masteredVocab) state.masteredVocab = { ...state.masteredVocab, ...data.masteredVocab };
+      if (data.srs) state.srs = { ...state.srs, ...data.srs };
+      if (data.starredVocab) state.starredVocab = { ...state.starredVocab, ...data.starredVocab };
+      if (data.matchBest) state.matchBest = { ...state.matchBest, ...data.matchBest };
+      if (data.skillScores) state.skillScores = { ...state.skillScores, ...data.skillScores };
+      if (data.wrongLog) state.wrongLog = { ...state.wrongLog, ...data.wrongLog };
+      if (data.streak && (data.streak.count || 0) >= (state.streak?.count || 0)) state.streak = data.streak;
+      saveState();
+      updateHeaderStats();
+      updateDashSrsSummary();
+      renderLessonGrid();
+    }
+
+    // Wire v10 Events
+    document.getElementById("darkModeBtn")?.addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyThemeAndScale();
+    });
+    document.getElementById("zhScaleBtn")?.addEventListener("click", () => {
+      const order = ["normal", "large", "xlarge"];
+      const idx = order.indexOf(state.zhScale || "normal");
+      state.zhScale = order[(idx + 1) % order.length];
+      saveState();
+      applyThemeAndScale();
+      showToast(`Cỡ chữ Hán: ${state.zhScale === "xlarge" ? "Rất lớn" : state.zhScale === "large" ? "Lớn" : "Chuẩn"}`, "info");
+    });
+    document.getElementById("lessonSearchInput")?.addEventListener("input", (e) => renderGlobalSearch(e.target.value));
+    document.getElementById("closeGlobalSearchBtn")?.addEventListener("click", () => {
+      document.getElementById("globalSearchPanel").classList.add("hidden");
+    });
+    document.getElementById("globalSearchResults")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-gs-lesson]");
+      if (!btn) return;
+      document.getElementById("globalSearchPanel").classList.add("hidden");
+      openLesson(btn.dataset.gsLesson, btn.dataset.gsSkill || "vocab");
+    });
+
+    // Global delegated clicks for Speak/Write practice & Modals
+    document.addEventListener("click", (e) => {
+      const pWrite = e.target.closest("[data-practice-write]");
+      if (pWrite) {
+        e.stopPropagation();
+        openWriteModal(pWrite.dataset.practiceWrite, pWrite.dataset.py, pWrite.dataset.vi);
+        return;
+      }
+      const pSpeak = e.target.closest("[data-practice-speak]");
+      if (pSpeak) {
+        e.stopPropagation();
+        openSpeakModal(pSpeak.dataset.practiceSpeak, pSpeak.dataset.py, pSpeak.dataset.vi);
+        return;
+      }
+      const wcBtn = e.target.closest("[data-wc-idx]");
+      if (wcBtn) {
+        writeState.charIdx = Number(wcBtn.dataset.wcIdx);
+        writeState.strokes = [];
+        document.querySelectorAll("[data-wc-idx]").forEach(b => {
+          b.className = `zh px-3 py-1 rounded-lg border-2 border-[#142F45] font-black text-base cursor-pointer ${Number(b.dataset.wcIdx) === writeState.charIdx ? "bg-[#142F45] text-[#FBF0D8]" : "bg-white text-[#142F45]"}`;
+        });
+        drawWriteCanvas();
+        return;
+      }
+      const delWrong = e.target.closest("[data-del-wrong]");
+      if (delWrong) {
+        delete state.wrongLog[delWrong.dataset.delWrong];
+        saveState();
+        renderWrongLogModal();
+        return;
+      }
+      const mockOpt = e.target.closest("[data-mock-q]");
+      if (mockOpt && !mockState.submitted) {
+        const qi = Number(mockOpt.dataset.mockQ);
+        const oi = Number(mockOpt.dataset.mockO);
+        mockState.answers[qi] = oi;
+        document.querySelectorAll(`[data-mock-q="${qi}"]`).forEach(b => b.classList.remove("selected"));
+        mockOpt.classList.add("selected");
+        return;
+      }
+    });
+
+    // Write canvas pointer events
+    const wCanvas = document.getElementById("writeCanvas");
+    if (wCanvas) {
+      const getPt = (ev) => {
+        const r = wCanvas.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) * (wCanvas.width / r.width), y: (ev.clientY - r.top) * (wCanvas.height / r.height) };
+      };
+      wCanvas.addEventListener("pointerdown", (ev) => {
+        wCanvas.setPointerCapture(ev.pointerId);
+        writeState.drawing = true;
+        writeState.currentStroke = [getPt(ev)];
+        drawWriteCanvas();
+      });
+      wCanvas.addEventListener("pointermove", (ev) => {
+        if (!writeState.drawing || !writeState.currentStroke) return;
+        writeState.currentStroke.push(getPt(ev));
+        drawWriteCanvas();
+      });
+      const endStroke = () => {
+        if (writeState.currentStroke && writeState.currentStroke.length) {
+          writeState.strokes.push(writeState.currentStroke);
+        }
+        writeState.currentStroke = null;
+        writeState.drawing = false;
+        drawWriteCanvas();
+      };
+      wCanvas.addEventListener("pointerup", endStroke);
+      wCanvas.addEventListener("pointercancel", endStroke);
+    }
+    document.getElementById("closeWriteModalBtn")?.addEventListener("click", () => document.getElementById("writeModal").classList.add("hidden"));
+    document.getElementById("writeToggleGuideBtn")?.addEventListener("click", () => { writeState.showGuide = !writeState.showGuide; drawWriteCanvas(); });
+    document.getElementById("writeUndoBtn")?.addEventListener("click", () => { writeState.strokes.pop(); drawWriteCanvas(); });
+    document.getElementById("writeClearBtn")?.addEventListener("click", () => { writeState.strokes = []; drawWriteCanvas(); });
+    document.getElementById("writeSpeakBtn")?.addEventListener("click", () => speakZh(writeState.word, 0.9));
+
+    // Speak modal events
+    document.getElementById("closeSpeakModalBtn")?.addEventListener("click", () => {
+      if (speakPractice.recognition && speakPractice.active) try { speakPractice.recognition.stop(); } catch (e) {}
+      document.getElementById("speakModal").classList.add("hidden");
+    });
+    document.getElementById("speakModelBtn")?.addEventListener("click", () => speakZh(speakPractice.target, 0.92));
+    document.getElementById("speakModelSlowBtn")?.addEventListener("click", () => speakZh(speakPractice.target, 0.68));
+    document.getElementById("speakRecordBtn")?.addEventListener("click", startSpeakingRecognition);
+
+    // Wrong log modal events
+    document.getElementById("openWrongLogBtn")?.addEventListener("click", () => {
+      renderWrongLogModal();
+      document.getElementById("wrongLogModal").classList.remove("hidden");
+    });
+    document.getElementById("closeWrongLogModalBtn")?.addEventListener("click", () => document.getElementById("wrongLogModal").classList.add("hidden"));
+    document.getElementById("clearAllWrongBtn")?.addEventListener("click", () => {
+      state.wrongLog = {};
+      saveState();
+      renderWrongLogModal();
+      showToast("Đã dọn sạch sổ tay câu sai.", "info");
+    });
+
+    // Mock exam modal events
+    document.getElementById("openMockExamBtn")?.addEventListener("click", () => {
+      renderMockSetup();
+      document.getElementById("mockExamModal").classList.remove("hidden");
+    });
+    document.getElementById("mockStartBtn")?.addEventListener("click", buildMockExam);
+    document.getElementById("mockBackSetupBtn")?.addEventListener("click", renderMockSetup);
+    document.querySelectorAll("[data-mock-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.mockPreset;
+        mockState.selectedLessons.clear();
+        if (p === "ALL") LESSONS.forEach(l => mockState.selectedLessons.add(l.id));
+        else if (p === "1-5") LESSONS.filter(l => l.num >= 1 && l.num <= 5).forEach(l => mockState.selectedLessons.add(l.id));
+        else if (p === "6-10") LESSONS.filter(l => l.num >= 6 && l.num <= 10).forEach(l => mockState.selectedLessons.add(l.id));
+        else if (p === "11-15") LESSONS.filter(l => l.num >= 11 && l.num <= 15).forEach(l => mockState.selectedLessons.add(l.id));
+        renderMockSetup();
+      });
+    });
+    document.getElementById("closeMockExamBtn")?.addEventListener("click", () => {
+      stopMockTimer();
+      stopSpeakZh();
+      document.getElementById("mockExamModal").classList.add("hidden");
+    });
+    document.getElementById("mockNewExamBtn")?.addEventListener("click", buildMockExam);
+    document.getElementById("mockSubmitBtn")?.addEventListener("click", submitMockExam);
+
+    // Sync / Backup modal events
+    document.getElementById("openSyncBtn")?.addEventListener("click", () => {
+      document.getElementById("cloudSyncStatus").textContent = "";
+      document.getElementById("syncModal").classList.remove("hidden");
+    });
+    document.getElementById("closeSyncModalBtn")?.addEventListener("click", () => document.getElementById("syncModal").classList.add("hidden"));
+    document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
+      const code = exportBackupCode();
+      const box = document.getElementById("backupCodeBox");
+      box.value = code;
+      box.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast("Đã tạo & copy mã sao lưu!", "success")).catch(() => showToast("Đã tạo mã sao lưu ở ô bên dưới.", "info"));
+      } else {
+        showToast("Đã tạo mã sao lưu ở ô bên dưới.", "success");
+      }
+    });
+    document.getElementById("importBackupBtn")?.addEventListener("click", () => {
+      try {
+        importBackupCode(document.getElementById("backupCodeBox").value);
+        showToast("Đã khôi phục toàn bộ tiến độ thành công!", "success");
+        document.getElementById("syncModal").classList.add("hidden");
+      } catch (err) {
+        showToast(err.message || "Mã sao lưu không hợp lệ.", "error");
+      }
+    });
+    document.getElementById("cloudPushBtn")?.addEventListener("click", async () => {
+      const status = document.getElementById("cloudSyncStatus");
+      if (!GAS_WEB_APP_URL || !state.user || state.user.isDemo) {
+        status.textContent = "Hãy đăng nhập bằng tài khoản học viên thật để dùng đồng bộ đám mây.";
+        return;
+      }
+      status.textContent = "Đang kiểm tra đồng bộ...";
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "sync_progress", zalo: state.user.zalo, payload: exportBackupCode() })
+        });
+        const data = await res.json();
+        status.textContent = data.ok
+          ? "✓ Đã đẩy tiến độ lên Google Sheets thành công!"
+          : "Apps Script hiện tại giữ bản cũ (chưa mở hàm sync_progress). Hãy dùng Mã sao lưu ở mục 1 phía trên để chuyển máy ngay!";
+      } catch (e) {
+        status.textContent = "Không kết nối được đám mây. Bạn dùng Mã sao lưu ở mục 1 nhé.";
+      }
+    });
+    document.getElementById("cloudPullBtn")?.addEventListener("click", async () => {
+      const status = document.getElementById("cloudSyncStatus");
+      if (!GAS_WEB_APP_URL || !state.user || state.user.isDemo) {
+        status.textContent = "Hãy đăng nhập bằng tài khoản học viên thật để dùng đồng bộ đám mây.";
+        return;
+      }
+      status.textContent = "Đang tải tiến độ...";
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "load_progress", zalo: state.user.zalo })
+        });
+        const data = await res.json();
+        if (data.ok && data.payload) {
+          importBackupCode(data.payload);
+          status.textContent = "✓ Đã tải & gộp tiến độ từ Google Sheets!";
+        } else {
+          status.textContent = "Apps Script hiện tại giữ bản cũ (chưa mở hàm load_progress). Hãy dùng Mã sao lưu ở mục 1 phía trên nhé!";
+        }
+      } catch (e) {
+        status.textContent = "Không kết nối được đám mây. Bạn dùng Mã sao lưu ở mục 1 nhé.";
+      }
+    });
+
     // Init
     loadState();
+    applyThemeAndScale();
+    updateVoiceModeUI();
     updateUserUI();
     updateHeaderStats();
     renderLessonGrid();
